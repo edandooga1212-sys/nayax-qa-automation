@@ -309,6 +309,83 @@
   .learn-card h3 { font-size:14px; font-weight:700; color:var(--accent2); margin-bottom:8px; }
   .learn-card p { font-size:12.5px; color:var(--muted); line-height:1.7; margin-bottom:12px; }
 
+  /* ─── QUICK LAUNCH ─────────────────────────────────────── */
+  .quick-launch { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:24px; }
+  .ql-btn {
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:18px 12px; display:flex; flex-direction:column; align-items:center;
+    gap:8px; cursor:pointer; transition:all 0.18s; text-align:center; border:none; color:var(--text);
+  }
+  .ql-btn:hover { transform:translateY(-3px); box-shadow:0 8px 28px rgba(124,110,255,0.25); }
+  .ql-btn .ql-icon { font-size:28px; }
+  .ql-btn .ql-label { font-size:12px; font-weight:800; }
+  .ql-btn .ql-sub { font-size:10px; color:var(--muted); }
+  .ql-green { background:linear-gradient(135deg,rgba(34,197,94,0.15),rgba(34,197,94,0.05)); border:1px solid rgba(34,197,94,0.3) !important; }
+  .ql-green:hover { border-color:var(--green) !important; box-shadow:0 8px 28px rgba(34,197,94,0.2) !important; }
+  .ql-purple { background:linear-gradient(135deg,rgba(124,110,255,0.15),rgba(124,110,255,0.05)); border:1px solid rgba(124,110,255,0.3) !important; }
+  .ql-purple:hover { border-color:var(--accent) !important; box-shadow:0 8px 28px rgba(124,110,255,0.25) !important; }
+  .ql-blue { background:linear-gradient(135deg,rgba(0,210,255,0.12),rgba(0,210,255,0.04)); border:1px solid rgba(0,210,255,0.25) !important; }
+  .ql-blue:hover { border-color:var(--accent2) !important; box-shadow:0 8px 28px rgba(0,210,255,0.2) !important; }
+  .ql-orange { background:linear-gradient(135deg,rgba(245,158,11,0.12),rgba(245,158,11,0.04)); border:1px solid rgba(245,158,11,0.25) !important; }
+  .ql-orange:hover { border-color:var(--yellow) !important; }
+
+  /* ─── LIVE RESULTS BANNER ───────────────────────────────── */
+  .results-banner {
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:16px 20px; margin-bottom:24px;
+    display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+  }
+  .rb-stat { text-align:center; min-width:60px; }
+  .rb-num { font-size:26px; font-weight:900; line-height:1; }
+  .rb-label { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.7px; margin-top:3px; }
+  .rb-divider { width:1px; height:40px; background:var(--border); }
+  .rb-bar-wrap { flex:1; min-width:120px; }
+  .rb-bar-bg { background:var(--surface2); border-radius:99px; height:8px; overflow:hidden; margin:6px 0; }
+  .rb-bar-pass { height:100%; border-radius:99px; background:linear-gradient(90deg,var(--green),var(--accent2)); transition:width 1.5s ease; }
+  .rb-meta { font-size:11px; color:var(--muted); }
+
+  /* ─── AGENT FLOW CARDS ──────────────────────────────────── */
+  .flow-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:20px; }
+  .flow-card {
+    background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px;
+    transition:border-color 0.2s, transform 0.2s; position:relative; overflow:hidden;
+  }
+  .flow-card:hover { border-color:rgba(124,110,255,0.4); transform:translateY(-2px); }
+  .flow-card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .flow-card-title { display:flex; align-items:center; gap:10px; }
+  .flow-num { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .flow-card h3 { font-size:14px; font-weight:700; }
+  .flow-card p { font-size:12px; color:var(--muted); line-height:1.65; margin-bottom:12px; }
+  .flow-status { font-size:9px; padding:3px 8px; border-radius:20px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; }
+  .status-ok { background:rgba(34,197,94,0.15); color:var(--green); }
+  .status-partial { background:rgba(245,158,11,0.15); color:var(--yellow); }
+  .status-skip { background:rgba(107,122,153,0.15); color:var(--muted); }
+  .flow-token-cost { font-size:10px; color:var(--muted); margin-bottom:10px; }
+  .flow-token-cost span { color:var(--accent2); font-weight:700; }
+  .flow-cmd { background:#070a13; border:1px solid var(--border); border-radius:7px; padding:8px 12px; font-family:monospace; font-size:10.5px; color:#7dd3fc; border-left:3px solid var(--accent2); overflow-x:auto; white-space:nowrap; }
+  .flow-actions { display:flex; gap:8px; margin-top:12px; }
+
+  /* ─── NOVA 55F TESTS ────────────────────────────────────── */
+  .test-file-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px; }
+  .test-file-card {
+    background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px;
+    transition:border-color 0.15s;
+  }
+  .test-file-card:hover { border-color:rgba(124,110,255,0.35); }
+  .test-file-card .tf-name { font-size:11.5px; font-weight:700; color:var(--accent2); font-family:monospace; margin-bottom:4px; }
+  .test-file-card .tf-desc { font-size:11px; color:var(--muted); }
+  .test-file-card .tf-status { font-size:9px; margin-top:6px; }
+
+  /* ─── GITHUB LINK ───────────────────────────────────────── */
+  .github-link {
+    margin:8px 12px 0; border-radius:10px; background:var(--surface2);
+    border:1px solid var(--border); padding:10px 12px;
+    display:flex; align-items:center; gap:8px; text-decoration:none;
+    color:var(--text); font-size:11.5px; font-weight:600;
+    transition:border-color 0.15s;
+  }
+  .github-link:hover { border-color:var(--accent); color:var(--accent2); }
+
   /* scrollbar */
   ::-webkit-scrollbar { width:4px; }
   ::-webkit-scrollbar-track { background:transparent; }
@@ -331,6 +408,8 @@
   <nav class="nav">
     <div class="nav-section-label">Platform</div>
     <div class="nav-item active" onclick="show('overview',this)"><span class="nav-icon">🏠</span>Overview</div>
+    <div class="nav-item" onclick="show('agentflows',this)"><span class="nav-icon">⚡</span>Agent Flows</div>
+    <div class="nav-item" onclick="show('nova55f',this)"><span class="nav-icon">📱</span>Nova 55F Tests</div>
     <div class="nav-item" onclick="show('agents',this)"><span class="nav-icon">🤖</span>The 4 Agents</div>
     <div class="nav-item" onclick="show('learning',this)"><span class="nav-icon">🧠</span>Learning System</div>
     <div class="nav-section-label">Planning</div>
@@ -338,10 +417,15 @@
     <div class="nav-item" onclick="show('progress',this)"><span class="nav-icon">📅</span>Progress Log</div>
     <div class="nav-section-label">Setup & Tools</div>
     <div class="nav-item" onclick="show('reminders',this)"><span class="nav-icon">🔔</span>Reminders <span id="reminder-badge" style="display:none;background:var(--red);color:#fff;border-radius:99px;font-size:9px;padding:1px 6px;margin-left:auto;font-weight:700;"></span></div>
-    <div class="nav-item" onclick="show('device',this)"><span class="nav-icon">📱</span>Device Setup</div>
+    <div class="nav-item" onclick="show('device',this)"><span class="nav-icon">🔌</span>Device Setup</div>
     <div class="nav-item" onclick="show('app',this)"><span class="nav-icon">🖥️</span>One-Click App</div>
   </nav>
-  <div class="device-status">
+  <a class="github-link" href="https://github.com/edandooga1212-sys/nayax-qa-automation" target="_blank">
+    <span style="font-size:16px">⬡</span>
+    <span>GitHub Repo</span>
+    <span style="margin-left:auto;font-size:10px;color:var(--muted)">↗</span>
+  </a>
+  <div class="device-status" style="margin-top:8px">
     <div class="device-row">
       <div class="dot" id="status-dot"></div>
       <strong id="status-text">Android 10 Ready</strong>
@@ -367,10 +451,50 @@
     </div>
     <div class="callout">
       AI-powered QA automation platform — automatically tests the Nayax Nova 55F POS app on Android devices, without needing a large QA team.
+      &nbsp;<a href="https://github.com/edandooga1212-sys/nayax-qa-automation" target="_blank" style="color:var(--accent2);text-decoration:none;font-weight:700">View on GitHub ↗</a>
     </div>
+
+    <div class="sec-label">Quick Launch</div>
+    <div class="quick-launch">
+      <button class="ql-btn ql-green" onclick="copyCmd('python run_full_suite.py','Full Suite command copied!')">
+        <span class="ql-icon">▶️</span>
+        <span class="ql-label">Full Suite</span>
+        <span class="ql-sub">Run all 22 test sections</span>
+      </button>
+      <button class="ql-btn ql-purple" onclick="copyCmd('python run_agents.py --smart','Smart Run command copied!')">
+        <span class="ql-icon">🧠</span>
+        <span class="ql-label">Smart Run</span>
+        <span class="ql-sub">Tests + auto-fix failures</span>
+      </button>
+      <button class="ql-btn ql-blue" onclick="copyCmd('python run_agents.py --analyze','Analyze command copied!')">
+        <span class="ql-icon">🔍</span>
+        <span class="ql-label">Analyze Failures</span>
+        <span class="ql-sub">Agent 4 diagnoses last run</span>
+      </button>
+      <button class="ql-btn ql-orange" onclick="show('agentflows', document.querySelectorAll('.nav-item')[1])">
+        <span class="ql-icon">⚡</span>
+        <span class="ql-label">Agent Flows</span>
+        <span class="ql-sub">Run individual agents</span>
+      </button>
+    </div>
+
+    <div class="sec-label">Last Run Results</div>
+    <div class="results-banner" id="results-banner">
+      <div class="rb-stat"><div class="rb-num" id="rb-pass" style="color:var(--green)">—</div><div class="rb-label">Passed</div></div>
+      <div class="rb-divider"></div>
+      <div class="rb-stat"><div class="rb-num" id="rb-fail" style="color:var(--red)">—</div><div class="rb-label">Failed</div></div>
+      <div class="rb-divider"></div>
+      <div class="rb-stat"><div class="rb-num" id="rb-total" style="color:var(--muted)">—</div><div class="rb-label">Total</div></div>
+      <div class="rb-bar-wrap">
+        <div class="rb-meta" id="rb-meta">Run a test suite to see results here</div>
+        <div class="rb-bar-bg"><div class="rb-bar-pass" id="rb-bar" style="width:0%"></div></div>
+        <div class="rb-meta" id="rb-rate"></div>
+      </div>
+    </div>
+
     <div class="stats">
       <div class="stat"><div class="num">4</div><div class="label">AI Agents</div></div>
-      <div class="stat"><div class="num">20+</div><div class="label">Test Files</div></div>
+      <div class="stat"><div class="num">22</div><div class="label">Test Sections</div></div>
       <div class="stat"><div class="num">10</div><div class="label">Flows Covered</div></div>
       <div class="stat"><div class="num" id="learned-count">0</div><div class="label">Rules Learned</div></div>
     </div>
@@ -386,10 +510,151 @@
     <div class="sec-label">Tech Stack</div>
     <div class="tech-pills">
       <span class="pill">🐍 Python</span>
-      <span class="pill">🤖 Claude AI (Opus + Sonnet)</span>
+      <span class="pill">🤖 Claude Opus + Sonnet + Haiku</span>
+      <span class="pill">⚡ ruflo / claude-flow</span>
       <span class="pill">📱 uiautomator2</span>
       <span class="pill">🔌 ADB</span>
+      <span class="pill">🐙 GitHub</span>
       <span class="pill">🪟 Windows .bat launcher</span>
+    </div>
+  </section>
+
+  <!-- ═══ AGENT FLOWS ════════════════════════════ -->
+  <section class="section" id="agentflows">
+    <div class="topbar">
+      <div class="topbar-left"><h2>⚡ Agent Flows</h2><p>Run individual agents — save tokens by only running what you need</p></div>
+    </div>
+    <div class="callout">Each agent runs independently. Run them one at a time to save tokens. Only run the full pipeline when you need everything fresh. <strong>Token cost shown per agent.</strong></div>
+
+    <div class="flow-grid">
+
+      <div class="flow-card">
+        <div class="flow-card-header">
+          <div class="flow-card-title">
+            <div class="flow-num a1">🗺️</div>
+            <div><h3>Flow Explorer</h3><div style="font-size:10px;color:var(--muted)">Agent 1</div></div>
+          </div>
+          <span class="flow-status status-ok">Working ✓</span>
+        </div>
+        <p>Maps every screen, button, and element in the app. Run this when the app updates or buttons move. Outputs <code>app_map.json</code> — used by all other agents.</p>
+        <div class="flow-token-cost">💰 Est. cost: <span>$2–5</span> per run &nbsp;·&nbsp; Model: <span>Opus</span> (vision required)</div>
+        <div class="flow-cmd">python run_agents.py --explore</div>
+        <div class="flow-actions">
+          <button class="btn btn-ghost" style="font-size:11px;padding:6px 12px" onclick="copyCmd('python run_agents.py --explore','Explorer command copied!')">📋 Copy command</button>
+          <span style="font-size:11px;color:var(--muted);align-self:center">Run from: edans automation test 1/</span>
+        </div>
+      </div>
+
+      <div class="flow-card">
+        <div class="flow-card-header">
+          <div class="flow-card-title">
+            <div class="flow-num a2">✍️</div>
+            <div><h3>Test Generator</h3><div style="font-size:10px;color:var(--muted)">Agent 2</div></div>
+          </div>
+          <span class="flow-status status-ok">Working ✓</span>
+        </div>
+        <p>Reads <code>app_map.json</code> and writes complete Python test files. Applies all learned rules automatically. Skip this if tests haven't changed.</p>
+        <div class="flow-token-cost">💰 Est. cost: <span>$3–7</span> per run &nbsp;·&nbsp; Model: <span>Sonnet</span></div>
+        <div class="flow-cmd">python run_agents.py --generate</div>
+        <div class="flow-actions">
+          <button class="btn btn-ghost" style="font-size:11px;padding:6px 12px" onclick="copyCmd('python run_agents.py --generate','Generator command copied!')">📋 Copy command</button>
+          <span style="font-size:11px;color:var(--muted);align-self:center">Requires app_map.json</span>
+        </div>
+      </div>
+
+      <div class="flow-card">
+        <div class="flow-card-header">
+          <div class="flow-card-title">
+            <div class="flow-num a3">🧠</div>
+            <div><h3>QA Decision Agent</h3><div style="font-size:10px;color:var(--muted)">Agent 3</div></div>
+          </div>
+          <span class="flow-status status-partial">Partial ⚠️</span>
+        </div>
+        <p>AI-driven test runner — decides what to skip, retry, or abort. <strong>Partial:</strong> some test ordering decisions need tuning. Use <code>run_full_suite.py</code> for reliable runs.</p>
+        <div class="flow-token-cost">💰 Est. cost: <span>$5–15</span> per run &nbsp;·&nbsp; Model: <span>Sonnet</span></div>
+        <div class="flow-cmd">python run_agents.py --run</div>
+        <div class="flow-actions">
+          <button class="btn btn-ghost" style="font-size:11px;padding:6px 12px" onclick="copyCmd('python run_agents.py --run','Agent runner command copied!')">📋 Copy command</button>
+          <button class="btn btn-primary" style="font-size:11px;padding:6px 12px" onclick="copyCmd('python run_full_suite.py','Full suite command copied!')">✓ Use Full Suite instead</button>
+        </div>
+      </div>
+
+      <div class="flow-card">
+        <div class="flow-card-header">
+          <div class="flow-card-title">
+            <div class="flow-num a4">🔍</div>
+            <div><h3>Failure Analyst</h3><div style="font-size:10px;color:var(--muted)">Agent 4</div></div>
+          </div>
+          <span class="flow-status status-ok">Working ✓</span>
+        </div>
+        <p>Diagnoses failures from the last run. Now batches identical errors — 49 same-cause failures = <strong>1 API call, not 49</strong>. Applies high-confidence fixes automatically.</p>
+        <div class="flow-token-cost">💰 Est. cost: <span>$1–5</span> per run (batched) &nbsp;·&nbsp; Model: <span>Opus</span></div>
+        <div class="flow-cmd">python run_agents.py --analyze</div>
+        <div class="flow-actions">
+          <button class="btn btn-ghost" style="font-size:11px;padding:6px 12px" onclick="copyCmd('python run_agents.py --analyze','Analyst command copied!')">📋 Copy command</button>
+          <span style="font-size:11px;color:var(--muted);align-self:center">Reads last_run_report.json</span>
+        </div>
+      </div>
+
+      <div class="flow-card" style="grid-column:1/-1">
+        <div class="flow-card-header">
+          <div class="flow-card-title">
+            <div class="flow-num" style="background:rgba(124,110,255,0.2);color:#a89cff;font-size:20px">⚡</div>
+            <div><h3>Ruflo Swarm Pipeline</h3><div style="font-size:10px;color:var(--muted)">5 agents in parallel — most powerful mode</div></div>
+          </div>
+          <span class="flow-status status-ok">Working ✓</span>
+        </div>
+        <p>Runs all 5 ruflo agents simultaneously. Use when you want maximum speed and a full report in one shot. <strong>Higher token cost</strong> — only use when you need everything.</p>
+        <div class="flow-token-cost">💰 Est. cost: <span>$15–30</span> per run &nbsp;·&nbsp; 5 agents parallel &nbsp;·&nbsp; Models: <span>Opus + Sonnet + Haiku mixed</span></div>
+        <div class="flow-cmd">npx claude-flow@alpha swarm "..." --agents 5</div>
+        <div class="flow-actions">
+          <button class="btn btn-primary" style="font-size:11px;padding:6px 14px" onclick="show('app',document.querySelectorAll('.nav-item')[8])">Open in QA Dept launcher → option 17</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ NOVA 55F TESTS ══════════════════════════ -->
+  <section class="section" id="nova55f">
+    <div class="topbar">
+      <div class="topbar-left"><h2>📱 Nova 55F Tests</h2><p>All test files organized by flow — for the Nayax Nova 55F POS device</p></div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost" onclick="copyCmd('python run_full_suite.py','Full suite command copied!')">▶ Run All</button>
+      </div>
+    </div>
+    <div class="callout">Test files live in <code>edans automation test 1/tests/</code> and <code>tests/generated/</code>. The <code>nova_55f_tests/</code> folder contains organized copies grouped by category.</div>
+
+    <div class="sec-label">Core Tests (hand-written)</div>
+    <div class="test-file-grid">
+      <div class="test-file-card"><div class="tf-name">ui_sanity.py</div><div class="tf-desc">UI elements, navigation, screen loads</div><div class="tf-status"><span class="tag tag-green">Core</span></div></div>
+      <div class="test-file-card"><div class="tf-name">hardware_sanity.py</div><div class="tf-desc">Device connectivity, ADB, basic hardware</div><div class="tf-status"><span class="tag tag-green">Core</span></div></div>
+      <div class="test-file-card"><div class="tf-name">transaction_tests.py</div><div class="tf-desc">Full payment transaction flows</div><div class="tf-status"><span class="tag tag-green">Core</span></div></div>
+      <div class="test-file-card"><div class="tf-name">nova_flows.py</div><div class="tf-desc">Human-like Nova 55F cashier flows</div><div class="tf-status"><span class="tag tag-purple">Flow</span></div></div>
+      <div class="test-file-card"><div class="tf-name">regression_tests.py</div><div class="tf-desc">Catch regressions after app updates</div><div class="tf-status"><span class="tag tag-blue">Regression</span></div></div>
+    </div>
+
+    <div class="sec-label">Generated Tests (AI-written, 20+ files)</div>
+    <div class="test-file-grid">
+      <div class="test-file-card"><div class="tf-name">test_process_purchase.py</div><div class="tf-desc">Full purchase flow end-to-end</div></div>
+      <div class="test-file-card"><div class="tf-name">test_refund.py</div><div class="tf-desc">Refund a completed transaction</div></div>
+      <div class="test-file-card"><div class="tf-name">test_payment_methods.py</div><div class="tf-desc">Cash, credit, quick cash, gift card</div></div>
+      <div class="test-file-card"><div class="tf-name">test_attendance_clock.py</div><div class="tf-desc">Clock in/out — 7-scroll rule applied</div></div>
+      <div class="test-file-card"><div class="tf-name">test_trading_day.py</div><div class="tf-desc">Open and close trading day</div></div>
+      <div class="test-file-card"><div class="tf-name">test_x_report.py</div><div class="tf-desc">X report generation</div></div>
+      <div class="test-file-card"><div class="tf-name">test_z_report.py</div><div class="tf-desc">Z report (end of day)</div></div>
+      <div class="test-file-card"><div class="tf-name">test_product_report.py</div><div class="tf-desc">Product sales report</div></div>
+      <div class="test-file-card"><div class="tf-name">test_periodic_report.py</div><div class="tf-desc">Periodic/scheduled reports</div></div>
+      <div class="test-file-card"><div class="tf-name">test_assign_customer.py</div><div class="tf-desc">Assign customer to transaction</div></div>
+      <div class="test-file-card"><div class="tf-name">test_catalog_management.py</div><div class="tf-desc">Add, edit, remove catalog items</div></div>
+      <div class="test-file-card"><div class="tf-name">test_drawer_navigation.py</div><div class="tf-desc">Hamburger drawer all menu items</div></div>
+    </div>
+
+    <div class="sec-label">Run a Specific Test</div>
+    <div class="card">
+      <p style="margin-bottom:10px">Run any single test file directly (replace the module name):</p>
+      <div class="code-block">cd "edans automation test 1"
+python -c "import uiautomator2 as u2; from tests.generated import test_refund; d=u2.connect('af8e6020'); test_refund.run(d, print)"</div>
     </div>
   </section>
 
@@ -602,7 +867,26 @@ agent.regenerate_with_learning(
     <div class="timeline">
       <div class="tl-entry">
         <div class="tl-dot now"></div>
-        <div class="tl-date">March 28, 2026 — Latest Session</div>
+        <div class="tl-date">March 29, 2026 — Latest Session</div>
+        <div class="tl-card">
+          <h4>Ruflo Swarm Optimization + Full GitHub Setup</h4>
+          <ul>
+            <li>Initialized git repo + pushed to <a href="https://github.com/edandooga1212-sys/nayax-qa-automation" target="_blank" style="color:var(--accent2)">GitHub ↗</a></li>
+            <li>Ruflo swarm (3 agents) optimized the QA pipeline</li>
+            <li>Added screenshot caching — no more pulling same frame twice</li>
+            <li>Added <code>MODEL_HAIKU</code> — 70% cheaper for simple decisions</li>
+            <li>Added test result caching — re-runs skip unchanged passing tests</li>
+            <li>Batch failure diagnosis — 49 same-error failures = 1 API call</li>
+            <li>Dashboard UI/UX redesign: Quick Launch, Agent Flows tab, Nova 55F Tests tab, GitHub link</li>
+            <li>Created <code>nova_55f_tests/</code> organized test folder</li>
+            <li>Moved old files to <code>_archive/</code>, cleaned cache, structured git workflow</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tl-entry">
+        <div class="tl-dot"></div>
+        <div class="tl-date">March 28, 2026</div>
         <div class="tl-card">
           <h4>Session with Claude</h4>
           <ul>
@@ -791,6 +1075,7 @@ window.addEventListener('load', () => {
   }, 400);
   loadReminders();
   updateLearnedCount();
+  loadLastRunResults();
 });
 
 // ─── REMINDERS SYSTEM ─────────────────────────────
@@ -905,6 +1190,43 @@ function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─── COPY COMMAND ─────────────────────────────────
+function copyCmd(cmd, msg) {
+  navigator.clipboard.writeText(cmd).then(() => toast('📋 ' + (msg || 'Copied!'))).catch(() => {
+    const el = document.createElement('textarea');
+    el.value = cmd; document.body.appendChild(el); el.select();
+    document.execCommand('copy'); document.body.removeChild(el);
+    toast('📋 ' + (msg || 'Copied!'));
+  });
+}
+
+// ─── LIVE RESULTS ─────────────────────────────────
+function loadLastRunResults() {
+  fetch('edans automation test 1/test_run_log.txt')
+    .then(r => r.text())
+    .then(txt => {
+      const lines = txt.split('\n');
+      const summary = lines[0] || '';
+      const totalM = summary.match(/Total:\s*(\d+)/);
+      const passM  = summary.match(/Passed:\s*(\d+)/);
+      const failM  = summary.match(/Failed:\s*(\d+)/);
+      if (totalM && passM && failM) {
+        const total = parseInt(totalM[1]);
+        const pass  = parseInt(passM[1]);
+        const fail  = parseInt(failM[1]);
+        const pct   = total > 0 ? Math.round(pass/total*100) : 0;
+        document.getElementById('rb-pass').textContent  = pass;
+        document.getElementById('rb-fail').textContent  = fail;
+        document.getElementById('rb-total').textContent = total;
+        document.getElementById('rb-meta').textContent  = `Pass rate: ${pct}%`;
+        document.getElementById('rb-rate').textContent  = `${pass} of ${total} tests passed`;
+        setTimeout(() => {
+          document.getElementById('rb-bar').style.width = pct + '%';
+        }, 400);
+      }
+    }).catch(() => {});
 }
 
 // ─── AUTO CHECK REMINDERS ON OPEN ─────────────────
