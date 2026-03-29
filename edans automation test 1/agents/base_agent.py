@@ -31,6 +31,7 @@ import sys
 import time
 import json
 import base64
+import hashlib
 import subprocess
 import logging
 from datetime import datetime
@@ -50,10 +51,12 @@ APP_ACTIVITY = ".features.splash.SplashActivity"
 MAIN_SCREEN_ID = "ecr:id/Phone.ItemsGrid"
 
 # Which Claude models to use for different tasks.
-# Opus = smartest, best for complex reasoning and vision.
+# Opus   = smartest, best for complex reasoning and vision.
 # Sonnet = fast + smart, best for code generation and decisions.
+# Haiku  = fastest + cheapest, best for simple yes/no decisions (70% cheaper).
 MODEL_SMART = "claude-opus-4-6"     # Flow Explorer + Failure Analyst
 MODEL_FAST  = "claude-sonnet-4-6"   # Test Generator + QA Decision Agent
+MODEL_HAIKU = "claude-haiku-4-5"    # Simple go/no-go decisions, quick checks
 
 # Pricing per million tokens (as of 2026-03)
 # Used to estimate cost after each API call.
@@ -106,7 +109,8 @@ class BaseAgent:
         """
         self.name   = name
         self.serial = device_serial
-        self._device = None  # lazy-loaded: only connects when first needed
+        self._device = None          # lazy-loaded: only connects when first needed
+        self._screenshot_cache = {}  # hash → base64; avoids re-pulling same frame
 
         # ── Set up the Anthropic client ───────────────────────────────────
         # .apikey file takes priority over env var (env var may be a Claude
@@ -420,7 +424,18 @@ class BaseAgent:
                 capture_output=True, timeout=15
             )
             if result.returncode == 0 and result.stdout:
-                return base64.standard_b64encode(result.stdout).decode("utf-8")
+                # ── Screenshot caching ────────────────────────────────────
+                # Hash the raw PNG bytes. If the screen hasn't changed since
+                # the last call, return the cached base64 instead of
+                # re-encoding (saves ~10ms and avoids redundant API vision
+                # tokens when the frame is identical).
+                img_hash = hashlib.md5(result.stdout).hexdigest()
+                if img_hash in self._screenshot_cache:
+                    self.log.debug("  Screenshot cache hit — screen unchanged")
+                    return self._screenshot_cache[img_hash]
+                b64 = base64.standard_b64encode(result.stdout).decode("utf-8")
+                self._screenshot_cache = {img_hash: b64}  # keep only last frame
+                return b64
         except Exception as e:
             self.log.warning(f"  Screenshot failed: {e}")
         return ""

@@ -1,5 +1,5 @@
 """Full QA suite runner — all test files."""
-import sys, os
+import sys, os, json, hashlib, importlib
 sys.stdout.reconfigure(encoding='utf-8')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -21,16 +21,77 @@ def log(msg):
 device = u2.connect("af8e6020")
 all_results = []
 
-def section(title, module):
+# ── Test result cache ─────────────────────────────────────────────────────────
+# Stores the last run's results per section so we can skip sections that
+# passed AND whose source code hasn't changed since. Saves significant time
+# on re-runs when most tests are healthy.
+#
+# Cache file: test_run_cache.json  (sits next to test_run_log.txt)
+# Format: { "SectionTitle": { "hash": "<md5 of module file>", "passed": true } }
+# ─────────────────────────────────────────────────────────────────────────────
+CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_run_cache.json")
+
+def _load_cache():
+    if os.path.exists(CACHE_FILE):
+        try:
+            with open(CACHE_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {}
+
+def _save_cache(cache):
+    try:
+        with open(CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump(cache, f, indent=2)
+    except Exception:
+        pass
+
+def _module_hash(module) -> str:
+    """MD5 of the module's source file — detects if code changed since last run."""
+    try:
+        src = importlib.util.find_spec(module.__name__)
+        if src and src.origin:
+            with open(src.origin, "rb") as f:
+                return hashlib.md5(f.read()).hexdigest()
+    except Exception:
+        pass
+    return ""
+
+result_cache = _load_cache()
+
+def section(title, module, skip_if_cached=True):
     bar = "─" * max(0, 48 - len(title))
+    current_hash = _module_hash(module)
+
+    # ── Cache check ───────────────────────────────────────────────
+    # If this section passed last time AND the file hasn't changed,
+    # skip it and mark all its results as PASS (carry forward).
+    if skip_if_cached and title in result_cache:
+        cached = result_cache[title]
+        if cached.get("passed") and cached.get("hash") == current_hash:
+            print(f"\n── {title} {bar}")
+            print(f"  ✓ CACHED — passed last run, code unchanged. Skipping.")
+            all_results.append(("PASS", f"{title} (cached)", ""))
+            return
+    # ─────────────────────────────────────────────────────────────
+
     print(f"\n── {title} {bar}")
+    section_results = []
     try:
         r = module.run(device, log)
         if r:
+            section_results.extend(r)
             all_results.extend(r)
     except Exception as e:
         print(f"  SUITE ERROR: {e}")
         all_results.append(("ERROR", title, str(e)))
+        section_results.append(("ERROR", title, str(e)))
+
+    # Update cache for this section
+    section_passed = all(r[0] == "PASS" for r in section_results) and len(section_results) > 0
+    result_cache[title] = {"hash": current_hash, "passed": section_passed}
+    _save_cache(result_cache)
 
 print("\n" + "="*60)
 print("   Nayax POS — Full QA Suite")

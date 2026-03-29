@@ -255,8 +255,30 @@ class FailureAnalystAgent(BaseAgent):
 
         self.log.info(f"  Found {len(failed_tests)} failures to analyze")
 
+        # ── Batch identical-error failures ────────────────────────────────
+        # If multiple tests fail with the exact same error message, they almost
+        # certainly share the same root cause (e.g. "Trading Day Closed" blocked
+        # all 49 tests in a past run). Analyze the FIRST one with Opus, then
+        # clone that diagnosis to all matching failures — saving N-1 API calls.
+        seen_errors: dict = {}   # error_msg → analysis
         all_analyses = []
+
         for test_name, error_msg in failed_tests:
+            # Normalise: strip line numbers / dynamic paths for grouping
+            error_key = error_msg[:120].strip()
+
+            if error_key in seen_errors:
+                self.log.info(
+                    f"  Skipping duplicate-error analysis for: {test_name} "
+                    f"(same root cause as earlier failure — reusing diagnosis)"
+                )
+                cloned = dict(seen_errors[error_key])
+                cloned["test_name"]     = test_name
+                cloned["error_message"] = error_msg[:500]
+                cloned["batched"]       = True   # flag so report can note this
+                all_analyses.append(cloned)
+                continue
+
             self.log.info(f"  Analyzing: {test_name}")
             analysis = self.analyze_failure(
                 test_name=test_name,
@@ -264,6 +286,7 @@ class FailureAnalystAgent(BaseAgent):
                 test_file=self._guess_test_file(test_name),
                 take_screenshot=False,  # Can't reproduce live failures from a report
             )
+            seen_errors[error_key] = analysis
             all_analyses.append(analysis)
             time.sleep(1)  # Small pause between API calls
 
