@@ -1,0 +1,9 @@
+Flow Recording — 2026-03-23 16:05:20
+Device: af8e6020
+Total steps: 4
+============================================================
+
+Step 01  [16:04:48]  TAP  ecr:id/Other.TopBarMenuBtn
+Step 02  [16:04:56]  TAP  ecr:id/CatalogGridItem.Box
+Step 03  [16:05:00]  TAP  ecr:id/DialogContent.DialogButton4
+Step 04  [16:05:10]  TAP  ecr:id/NayaxDialog.PositiveBtn
