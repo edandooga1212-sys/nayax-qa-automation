@@ -1,0 +1,40 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Secrets & credentials
+.apikey
+.env
+*.key
+.mcp.json
+**/.claude/settings.local.json
+
+# Build artifacts
+build/
+dist/
+*.spec
+*.pkg
+*.pyz
+*.toc
+
+# Large screenshot/image output (archived separately)
+device_mapper/output/screenshots/
+edans automation test 1/results/screenshots/
+.claude/video_frames/
+
+# Archive folder
+_archive/
+
+# Logs
+*.log
+test_run_log.txt
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# PyInstaller
+*.zip
+base_library.zip

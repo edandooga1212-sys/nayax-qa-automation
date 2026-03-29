@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Nayax POS Test Suite Viewer</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#0f1117;color:#e0e0e0}
+.topbar{background:linear-gradient(135deg,#1a1d2e,#16213e);padding:24px 32px;border-bottom:2px solid #2a2d3e}
+.topbar h1{font-size:1.6rem;color:#fff}
+.topbar p{color:#8892a4;font-size:.9rem;margin-top:4px}
+.stats-row{display:flex;gap:16px;padding:20px 32px;background:#12151f;border-bottom:1px solid #1e2130;flex-wrap:wrap}
+.sc2{background:#1a1d2e;border-radius:10px;padding:14px 22px;min-width:110px;text-align:center;border:1px solid #2a2d3e}
+.sc2 .num{font-size:2rem;font-weight:700;color:#4fc3f7}
+.sc2 .lbl{font-size:.72rem;color:#8892a4;margin-top:2px;text-transform:uppercase;letter-spacing:1px}
+.toolbar{padding:14px 32px;background:#12151f;border-bottom:1px solid #1e2130;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toolbar input{flex:1;min-width:200px;padding:9px 14px;border-radius:8px;border:1px solid #2a2d3e;background:#1a1d2e;color:#e0e0e0;font-size:.9rem}
+.toolbar input:focus{outline:none;border-color:#4fc3f7}
+.fb{padding:7px 14px;border-radius:8px;border:1px solid #2a2d3e;background:#1a1d2e;color:#ccc;cursor:pointer;font-size:.82rem;transition:.15s}
+.fb:hover,.fb.active{background:#4fc3f7;color:#000;border-color:#4fc3f7}
+.content{padding:22px 32px;max-width:1200px;margin:0 auto}
+.suite-block{margin-bottom:18px;border-radius:12px;overflow:hidden;border:1px solid #2a2d3e}
+.suite-header{display:flex;align-items:center;gap:12px;padding:14px 20px;background:#1a1d2e;cursor:pointer;user-select:none}
+.suite-header:hover{background:#1e2235}
+.si{font-size:1.1rem}
+.sn{font-weight:600;font-size:1rem;color:#e0e0e0;flex:1}
+.sf{color:#4fc3f7;font-size:.78rem;font-family:monospace}
+.sc{background:#2a2d3e;padding:2px 10px;border-radius:20px;font-size:.78rem;color:#aaa}
+.sa{color:#666;transition:transform .2s;font-size:.8rem}
+.suite-block.collapsed .sa{transform:rotate(-90deg)}
+.suite-block.collapsed .suite-cases{display:none}
+.suite-cases{background:#0f1117;padding:10px 14px;display:flex;flex-direction:column;gap:7px}
+.tc-card{border-radius:8px;border:1px solid #2a2d3e;overflow:hidden}
+.tc-header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#151823;cursor:pointer;user-select:none;flex-wrap:wrap}
+.tc-header:hover{background:#1c2030}
+.tc-id{font-family:monospace;font-weight:700;color:#4fc3f7;font-size:.9rem;min-width:110px}
+.badge{padding:2px 9px;border-radius:20px;font-size:.72rem;font-weight:600;color:#fff;white-space:nowrap}
+.tc-fn{color:#8892a4;font-size:.78rem;font-family:monospace;flex:1}
+.arrow{color:#555;font-size:.68rem;transition:transform .2s}
+.tc-card.open .arrow{transform:rotate(90deg)}
+.tc-body{display:none;padding:14px 18px;background:#0d1018;border-top:1px solid #1e2130}
+.tc-card.open .tc-body{display:block}
+.sl{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#4fc3f7;margin:11px 0 4px}
+.sl:first-child{margin-top:0}
+.st{font-size:.88rem;color:#c9d1d9;line-height:1.55}
+.fail{color:#e74c3c !important}
+.steps-list{padding-left:18px}
+.steps-list li{font-size:.86rem;color:#c9d1d9;line-height:1.6;margin-bottom:2px}
+.tc-card.hidden,.suite-block.hidden{display:none}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-thumb{background:#2a2d3e;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>&#129514; Nayax POS &mdash; Test Suite Viewer</h1>
+  <p>Automated QA &mdash; Professional Test Cases</p>
+</div>
+<div class="stats-row">
+  <div class="sc2"><div class="num">13</div><div class="lbl">Test Files</div></div>
+  <div class="sc2"><div class="num">112</div><div class="lbl">Total Tests</div></div>
+  <div class="sc2"><div class="num" style="color:#e74c3c">32</div><div class="lbl">P1 Critical</div></div>
+  <div class="sc2"><div class="num" style="color:#8e44ad">14</div><div class="lbl">Smoke Tests</div></div>
+  <div class="sc2"><div class="num" style="color:#27ae60">80</div><div class="lbl">P2&ndash;P4</div></div>
+</div>
+<div class="toolbar">
+  <input type="text" id="searchBox" placeholder="Search by TC ID, name, or keyword..." oninput="applyFilters()">
+  <button class="fb active" onclick="setFilter('all',this)">All</button>
+  <button class="fb" onclick="setFilter('P1',this)" style="border-color:#e74c3c">P1</button>
+  <button class="fb" onclick="setFilter('P2',this)" style="border-color:#e67e22">P2</button>
+  <button class="fb" onclick="setFilter('P3',this)" style="border-color:#3498db">P3</button>
+  <button class="fb" onclick="setFilter('P4',this)" style="border-color:#27ae60">P4</button>
+  <button class="fb" onclick="setFilter('Smoke',this)" style="border-color:#8e44ad">Smoke</button>
+  <button class="fb" onclick="expandAll()">Expand All</button>
+  <button class="fb" onclick="collapseAll()">Collapse All</button>
+</div>
+<div class="content">
+
+    <div class="suite-block">
+      <div class="suite-header" onclick="this.parentElement.classList.toggle('collapsed')">
+        <span class="si">&#128193;</span>
+        <span class="sn">Assign Customer</span>
+        <span class="sf">test_assign_customer.py</span>
+        <span class="sc">9 tests</span>
+        <span class="sa">&#9660;</span>
+      </div>
+      <div class="suite-cases">
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Smoke">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-001</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#8e44ad">Smoke</span>
+            <span class="tc-fn">test_main_screen_loads</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_main_screen_loads</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_main_screen_loads' step of the test_assign_customer.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-002</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_add_item_to_cart</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_add_item_to_cart</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_add_item_to_cart' step of the test_assign_customer.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-003</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_cart_menu_button_visible</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_cart_menu_button_visible</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_cart_menu_button_visible' step of the test_assign_customer.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-004</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_cart_context_menu_opens</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_cart_context_menu_opens</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_cart_context_menu_opens' step of the test_assign_customer.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-005</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_add_customer_option_present</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_add_customer_option_present</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_add_customer_option_present' step of the test_assign_customer.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-006</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_add_customer_opens_list</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_add_customer_opens_list</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_add_customer_opens_list' step of the test_assign_customer.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-007</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_customer_list_has_entries</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_customer_list_has_entries</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_customer_list_has_entries' step of the test_assign_customer.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-008</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_select_customer_links_to_transaction</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_select_customer_links_to_transaction</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_select_customer_links_to_transaction' step of the test_assign_customer.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-009</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_dismiss_customer_screen_preserves_cart</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_dismiss_customer_screen_preserves_cart</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_dismiss_customer_screen_preserves_cart' step of the test_assign_customer.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div></div>
+    </div>
+    <div class="suite-block">
+      <div class="suite-header" onclick="this.parentElement.classList.toggle('collapsed')">
+        <span class="si">&#128193;</span>
+        <span class="sn">Attendance Clock</span>
+        <span class="sf">test_attendance_clock.py</span>
+        <span class="sc">11 tests</span>
+        <span class="sa">&#9660;</span>
+      </div>
+      <div class="suite-cases">
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Smoke">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-001</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#8e44ad">Smoke</span>
+            <span class="tc-fn">test_catalog_tab_is_active</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Catalog tab is active on startup</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Catalog tab is active on startup' step of the test_attendance_clock.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-002</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_hamburger_button_present</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Hamburger menu button is present on Catalog tab</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Hamburger menu button is present on Catalog tab' step of the test_attendance_clock.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-003</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_hamburger_menu_opens</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Hamburger menu opens when tapped</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Hamburger menu opens when tapped' step of the test_attendance_clock.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-004</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_attendance_clock_option_in_menu</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">'Attendance Clock' option exists in hamburger menu</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The ''Attendance Clock' option exists in hamburger menu' step of the test_attendance_clock.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-005</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_attendance_screen_opens</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Attendance screen opens from hamburger menu</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Attendance screen opens from hamburger menu' step of the test_attendance_clock.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-006</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_employee_password_field_present</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Employee password/PIN field is present on Attendance screen</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Employee password/PIN field is present on Attendance screen' step of the test_attendance_clock.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-007</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_clock_in_button_present</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">'Clock In' button is present on Attendance screen</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The ''Clock In' button is present on Attendance screen' step of the test_attendance_clock.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-008</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_clock_out_button_present</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">'Clock Out' button is present on Attendance screen</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The ''Clock Out' button is present on Attendance screen' step of the test_attendance_clock.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-009</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_local_time_displayed</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Local time is displayed on Attendance screen</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Local time is displayed on Attendance screen' step of the test_attendance_clock.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-010</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_both_clock_buttons_visible_simultaneously</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Both 'Clock In' and 'Clock Out' buttons are simultaneously visible</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Both 'Clock In' and 'Clock Out' buttons are simultaneously visible' step of the test_attendance_clock.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-AC-011</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_can_navigate_back_from_attendance</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Can navigate back from Attendance screen to main Catalog</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Can navigate back from Attendance screen to main Catalog' step of the test_attendance_clock.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div></div>
+    </div>
+    <div class="suite-block">
+      <div class="suite-header" onclick="this.parentElement.classList.toggle('collapsed')">
+        <span class="si">&#128193;</span>
+        <span class="sn">Drawer Navigation</span>
+        <span class="sf">test_drawer_navigation.py</span>
+        <span class="sc">9 tests</span>
+        <span class="sa">&#9660;</span>
+      </div>
+      <div class="suite-cases">
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Smoke">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-DRW-001</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#8e44ad">Smoke</span>
+            <span class="tc-fn">tc_drw_001</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The hamburger menu button (three horizontal lines, top-left corner) is visible on the main catalog screen at all times. It is the entry point for every major feature in the app.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- App is open and on the main catalog screen - Trading day is open</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Launch app and reach main catalog screen</li><li>Step 2: Check the hamburger button is present</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The main navigation button is missing -- users cannot access Reports, ECR Management, or any other feature in the drawer.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Smoke">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-DRW-002</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#8e44ad">Smoke</span>
+            <span class="tc-fn">tc_drw_002</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Tapping the hamburger button opens the side drawer panel. The drawer slides in from the left and shows a menu list. This is the most fundamental navigation action in the app.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- App is on main catalog screen</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Tap the hamburger button</li><li>Step 2: Verify drawer menu items are visible</li><li>Step 3: Close the drawer</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The side drawer does not open -- all drawer-based features are completely inaccessible (Reports, ECR Management, Attendance, etc).</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-DRW-003</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_drw_003</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The drawer contains a &quot;Reports&quot; option. Reports (X Report, Z Report, POS Reports, Advanced Reports) are accessed through this drawer item. Verified from the screen recording: user tapped Reports to reach the reports sub-menu.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- Side drawer is open</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Open the side drawer</li><li>Step 2: Look for &quot;Reports&quot; text item in the drawer</li><li>Step 3: Close drawer and return to catalog</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The Reports section is missing from the drawer -- X Reports, Z Reports, and all financial reports are inaccessible.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-DRW-004</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_drw_004</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The drawer contains &quot;ECR Management&quot; which gives access to Catalog Management, Employee Management, Products, Categories, and ECR Settings. Verified from screen recording: user expanded ECR Management to access product editing.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- Side drawer is open</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Open the side drawer</li><li>Step 2: Look for &quot;ECR Management&quot; in the drawer</li><li>Step 3: Close drawer</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">ECR Management is missing -- catalog editing, product management, and employee management are all inaccessible.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-DRW-005</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_drw_005</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The drawer contains &quot;Attendance Clock&quot; for employee clock-in/out. Seen in the screen recording as a visible drawer menu item.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">&mdash;</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Open drawer</li><li>Step 2: Find &quot;Attendance Clock&quot; text in drawer (scroll if needed)</li><li>Step 3: Close drawer</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Employee attendance clock-in/out is inaccessible from the drawer.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-DRW-006</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_drw_006</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">&quot;Gift Card Balance&quot; is available in the drawer. Seen in the screen recording. Used by staff to check a customer's gift card.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">&mdash;</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Open drawer</li><li>Step 2: Find &quot;Gift Card Balance&quot; text (scroll if needed)</li><li>Step 3: Close drawer</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Staff cannot check gift card balances for customers.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-DRW-008</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_drw_008</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The drawer can be closed (by pressing Back) and the app correctly returns to the main catalog screen. If this fails the cashier is trapped inside the drawer.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- Drawer is open</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Open the drawer</li><li>Step 2: Press Back to close the drawer</li><li>Step 3: Verify catalog screen is now fully visible</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Cashier gets stuck in the drawer and cannot return to catalog to add items or process sales.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-DRW-009</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_drw_009</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Tapping &quot;Reports&quot; in the drawer expands a sub-menu showing POS X, POS Z, POS Reports, and Advanced Reports. Seen in the screen recording: the user tapped Reports and a list of report types appeared below it.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- Side drawer is open</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Open drawer and find Reports option</li><li>Step 2: Tap &quot;Reports&quot;</li><li>Step 3: Verify at least one report sub-option is visible</li><li>Step 4: Navigate back to catalog</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Reports cannot be accessed -- financial reporting is broken.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-DRW-010</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_drw_010</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Tapping &quot;ECR Management&quot; in the drawer expands to show Catalog Management and Employee Management sub-options. Seen in the screen recording: the item expanded with a yellow highlight and revealed sub-options.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- Side drawer is open</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Open drawer, scroll to ECR Management</li><li>Step 2: Tap &quot;ECR Management&quot;</li><li>Step 3: Verify at least one sub-option is visible</li><li>Step 4: Navigate back to catalog</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">ECR Management cannot be expanded -- product and employee management features are blocked.</div>
+          </div>
+        </div></div>
+    </div>
+    <div class="suite-block">
+      <div class="suite-header" onclick="this.parentElement.classList.toggle('collapsed')">
+        <span class="si">&#128193;</span>
+        <span class="sn">Last Transactions</span>
+        <span class="sf">test_last_transactions.py</span>
+        <span class="sc">6 tests</span>
+        <span class="sa">&#9660;</span>
+      </div>
+      <div class="suite-cases">
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Smoke">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-TXN-001</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#8e44ad">Smoke</span>
+            <span class="tc-fn">tc_txn_001</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">&quot;Last Transactions&quot; (or &quot;Previous Sales&quot;) option exists in the side drawer. This is the entry point for all transaction history. Seen in the screen recording: user found and tapped this option.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- App is on main catalog screen - Side drawer can be opened</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Launch app and open the side drawer</li><li>Step 2: Look for &quot;Last Transactions&quot; or &quot;Previous Sales&quot; text</li><li>Step 3: Close drawer and return to catalog</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Transaction history is inaccessible -- managers and cashiers cannot look up previous sales, check for errors, or verify payments.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-TXN-002</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_txn_002</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Tapping &quot;Last Transactions&quot; in the drawer navigates to the Previous Sales / Transaction History screen (PreviousSalesActivity). The screen must load without crashing.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- App is on main catalog screen</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Open drawer and confirm Last Transactions option exists</li><li>Step 2: Tap &quot;Last Transactions&quot;</li><li>Step 3: Verify the transactions screen has loaded</li><li>Step 4: Navigate back to catalog</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Tapping Last Transactions crashes or does nothing -- history is completely inaccessible.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-TXN-003</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_txn_003</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The transactions screen shows at least one transaction from the last 24 hours. In the screen recording, the user's screen showed a transaction list with Document #1000184 and a $665.00 total.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- At least one sale has been made today (trading day is open)</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Navigate to Last Transactions screen</li><li>Step 2: Check that at least one transaction row is visible</li><li>Step 3: Return to catalog</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">No transactions are shown -- either the trading day has no sales yet or the list failed to load. If sales have been made, this is a bug.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-TXN-004</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_txn_004</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The transactions screen has a search bar. Seen in the recording: &quot;Search transaction by...&quot; placeholder text was visible. Cashiers use this to look up a specific transaction by receipt number.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">&mdash;</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Navigate to Last Transactions screen</li><li>Step 2: Check for a search bar on screen</li><li>Step 3: Return to catalog</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Search functionality is missing -- cashiers must scroll through all transactions to find a specific one.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-TXN-005</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_txn_005</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Tapping a transaction row in the list opens the transaction detail view. In the screen recording, the user tapped Document #1000184 and a full receipt detail opened showing all items and the $665.00 total. This is used for refunds, reprints, and dispute resolution.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- At least one transaction exists in the list</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Navigate to Last Transactions screen</li><li>Step 2: Tap the first transaction row</li><li>Step 3: Verify detail view has loaded</li><li>Step 4: Press Back to return to transaction list</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Transaction details cannot be viewed -- refunds and reprints are impossible, and disputes cannot be resolved.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-TXN-006</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_txn_006</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The transaction detail view displays key financial information: a document number and a total amount. In the recording, Document #1000184 and $665.00 total were clearly visible.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- A transaction row exists and can be tapped - Transaction detail view is open</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Navigate to Last Transactions and open the first transaction</li><li>Step 2: Check for a document/receipt number on screen</li><li>Step 3: Check for a total amount on screen</li><li>Step 4: Return to catalog</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Transaction details are blank -- staff cannot verify amounts, process refunds, or resolve payment disputes.</div>
+          </div>
+        </div></div>
+    </div>
+    <div class="suite-block">
+      <div class="suite-header" onclick="this.parentElement.classList.toggle('collapsed')">
+        <span class="si">&#128193;</span>
+        <span class="sn">Periodic Report</span>
+        <span class="sf">test_periodic_report.py</span>
+        <span class="sc">8 tests</span>
+        <span class="sa">&#9660;</span>
+      </div>
+      <div class="suite-cases">
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Smoke">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PR-001</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#8e44ad">Smoke</span>
+            <span class="tc-fn">test_hamburger_menu_opens</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_hamburger_menu_opens</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Hamburger menu button not found on main screen</li><li>Step 2: Assert: Menu did not open — no recognizable menu items found</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_hamburger_menu_opens' step of the test_periodic_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PR-002</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_reports_option_visible_in_menu</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_reports_option_visible_in_menu</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not open hamburger menu</li><li>Step 2: Assert: Reports option not found in hamburger menu</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_reports_option_visible_in_menu' step of the test_periodic_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PR-003</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_navigate_to_advanced_reports</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_navigate_to_advanced_reports</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not open hamburger menu</li><li>Step 2: Assert: Could not tap Reports in menu</li><li>Step 3: Assert: Could not tap Advanced Reports</li><li>Step 4: Assert: Advanced Reports screen did not load</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_navigate_to_advanced_reports' step of the test_periodic_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PR-004</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_navigate_to_periodic_reports</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_navigate_to_periodic_reports</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not open hamburger menu</li><li>Step 2: Assert: Could not navigate to Reports</li><li>Step 3: Assert: Could not navigate to Advanced Reports</li><li>Step 4: Assert: Could not navigate to Periodic Reports</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_navigate_to_periodic_reports' step of the test_periodic_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PR-005</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_date_range_controls_present</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_date_range_controls_present</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_date_range_controls_present' step of the test_periodic_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PR-006</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_select_date_range_and_generate_report</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_select_date_range_and_generate_report</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_select_date_range_and_generate_report' step of the test_periodic_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PR-007</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_report_content_displayed</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_report_content_displayed</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: App is not in foreground</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_report_content_displayed' step of the test_periodic_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PR-008</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_print_email_options_accessible</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_print_email_options_accessible</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: App crashed</li><li>Step 2: Assert: App crashed after tapping print button</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_print_email_options_accessible' step of the test_periodic_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div></div>
+    </div>
+    <div class="suite-block">
+      <div class="suite-header" onclick="this.parentElement.classList.toggle('collapsed')">
+        <span class="si">&#128193;</span>
+        <span class="sn">Process Purchase</span>
+        <span class="sf">test_process_purchase.py</span>
+        <span class="sc">10 tests</span>
+        <span class="sa">&#9660;</span>
+      </div>
+      <div class="suite-cases">
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Smoke">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PUR-001</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#8e44ad">Smoke</span>
+            <span class="tc-fn">tc_pur_001</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The main catalog screen loads correctly after app launch and shows at least one product or category. This is the starting point for every single purchase -- if this fails, nothing else works.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- App is installed on the device - Trading day is open</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Launch the app and navigate to the main catalog screen</li><li>Step 2: Check that the catalog contains at least one product or category</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The app's main screen is broken -- no purchases are possible at all.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Smoke">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PUR-002</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#8e44ad">Smoke</span>
+            <span class="tc-fn">tc_pur_002</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Tapping a product in the catalog does SOMETHING -- either it shows the modifier screen (for customisable items) or it adds directly to the cart. The product must be interactive.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- Catalog screen is visible with at least one product</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Find a product item in the catalog grid</li><li>Step 2: Tap the product</li><li>Step 3: Verify the app did not crash or freeze</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Products cannot be added to cart -- the entire purchase flow is blocked.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PUR-003</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_pur_003</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">After adding an item to the cart, the yellow Total/Charge button appears. This button is what the cashier taps to move to payment. Without it, the cashier cannot complete any sale.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- App is on main catalog screen - At least one product exists in the catalog</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Start from the main catalog screen (clean state)</li><li>Step 2: Add one item to the cart</li><li>Step 3: Verify the Total/Charge button is now visible</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Cashier cannot proceed to payment after selecting items -- sales are blocked.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PUR-004</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_pur_004</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Tapping the Total/Charge button opens the Payment Methods screen. This is the core navigation step in every purchase.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- One item is in the cart - Total button is visible</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Ensure an item is in the cart and Total button is visible</li><li>Step 2: Tap the Total/Charge button</li><li>Step 3: Verify payment methods screen is now visible</li><li>Step 4: Close payment screen and return to catalog</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The Total button doesn't lead anywhere -- customers cannot pay.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PUR-005</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_pur_005</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The payment methods screen shows Cash as an available option. Cash is the most fundamental payment method -- it must always be present.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- Payment screen is open (item in cart, Total tapped)</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Open the payment screen</li><li>Step 2: Count available payment method options</li><li>Step 3: Verify Cash specifically is available</li><li>Step 4: Close and return</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">No payment methods available -- the business cannot accept any payment.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PUR-006</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_pur_006</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The Total/Charge button displays the actual cart amount, not just a blank label. Cashiers and customers rely on this number to confirm the correct amount before payment.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- One item has been added to cart, Total button is visible</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Add item to cart, verify Total button appears</li><li>Step 2: Read the text displayed on the Total button</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Cashier cannot confirm the purchase amount -- risk of incorrect charges.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PUR-007</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_pur_007</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Multiple items can be added to the cart before checkout. A customer buying more than one item is the most common scenario.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">&mdash;</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Add the first item to cart</li><li>Step 2: Add a second item to cart</li><li>Step 3: Verify checkout is still possible</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Customers can only buy one item at a time -- multi-item sales are broken.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PUR-008</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_pur_008</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Closing the payment screen without completing payment returns the user cleanly to the catalog. This is the &quot;customer changed their mind&quot; scenario -- must always work.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">&mdash;</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Open payment screen</li><li>Step 2: Close the payment screen</li><li>Step 3: Verify catalog is fully functional again</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Cashier gets stuck on payment screen -- must restart app to recover.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PUR-009</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_pur_009</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Tapping a category in the category bar filters the catalog to show only products in that category.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">&mdash;</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Check at least one category exists</li><li>Step 2: Tap the first category</li><li>Step 3: Verify products are now visible</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Category filtering doesn't work -- cashier must scroll through entire catalog to find items, slowing down every sale.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PUR-010</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_pur_010</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">When a customisable product is tapped, the modifier screen opens, allows an option to be selected, and the Add button adds the item to the cart successfully.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">&mdash;</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Find and tap a product that opens the modifier screen</li><li>Step 2: Select a modifier option</li><li>Step 3: Tap Add and verify item is in cart</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Customisable products (e.g. with size or extras options) cannot be added.</div>
+          </div>
+        </div></div>
+    </div>
+    <div class="suite-block">
+      <div class="suite-header" onclick="this.parentElement.classList.toggle('collapsed')">
+        <span class="si">&#128193;</span>
+        <span class="sn">Product Edit</span>
+        <span class="sf">test_product_edit.py</span>
+        <span class="sc">7 tests</span>
+        <span class="sa">&#9660;</span>
+      </div>
+      <div class="suite-cases">
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PRD-001</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_prd_001</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The navigation path: Drawer &gt; ECR Management &gt; Catalog Management can be completed without crashing. This is the gateway to all product and category management. Seen in recording: user tapped ECR Management (highlighted yellow), then Catalog Management appeared as a sub-item.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- App is on main catalog screen</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Open the side drawer</li><li>Step 2: Tap ECR Management</li><li>Step 3: Tap Catalog Management</li><li>Step 4: Verify Catalog Management screen has loaded</li><li>Step 5: Return to catalog</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Managers cannot reach Catalog Management -- products and categories cannot be edited or created.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PRD-002</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_prd_002</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The Catalog Management screen shows &quot;Categories&quot; and &quot;Products&quot; as separate options. In the screen recording both were visible. Categories organises items into groups; Products is the full item list where editing happens.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- Catalog Management screen is open</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Navigate to Catalog Management screen</li><li>Step 2: Check &quot;Categories&quot; option is visible</li><li>Step 3: Check &quot;Products&quot; option is visible</li><li>Step 4: Return to catalog</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">One of the two main management sections is missing -- either category management or product management is inaccessible.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PRD-003</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_prd_003</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The Products list (inside Catalog Management) loads and shows at least one product. In the recording, the user saw a list including &quot;Capelzo with Spinach (A111)&quot; and other items.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- At least one product exists in the system</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Navigate to Catalog Management &gt; Products</li><li>Step 2: Verify at least one product item is visible in the list</li><li>Step 3: Return to catalog</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Products list is empty or fails to load -- products cannot be selected for editing.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PRD-004</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_prd_004</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Tapping a product in the Products list opens the &quot;Item to Edit&quot; form. In the recording, tapping &quot;Capelzo with Spinach&quot; opened a form with the product's details ready to edit.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- Products list is open and has at least one product</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Navigate to Products list</li><li>Step 2: Tap the first product in the list</li><li>Step 3: Verify a form or edit screen has loaded</li><li>Step 4: Return to products list</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Products cannot be opened for editing -- product information cannot be updated (prices, names, barcodes, etc).</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PRD-005</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_prd_005</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The product edit form contains a field for the product name. In the recording: &quot;Item name: Capelzo with Spinach&quot; was visible as an editable text field.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- Product edit form is open for at least one product</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Navigate to a product's edit form</li><li>Step 2: Verify product name field is present</li><li>Step 3: Return to catalog</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The product name field is missing from the edit form -- product names cannot be updated.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PRD-006</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_prd_006</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The product edit form contains a &quot;Selling price&quot; field. In the recording: &quot;Selling price: $29.00&quot; was shown as an editable field. Price accuracy is critical for a POS system.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- Product edit form is open</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Navigate to a product's edit form</li><li>Step 2: Verify selling price field is present</li><li>Step 3: Return to catalog</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Selling price field is missing -- product prices cannot be updated. This is a critical issue for any POS system.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PRD-008</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">tc_prd_008</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">The product edit form has a Save / Confirm button. In the recording: a yellow checkmark button was visible in the top-right corner. Without this button, no edits can be saved.</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">- Product edit form is open</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Navigate to a product's edit form</li><li>Step 2: Check for a save/confirm/checkmark button</li><li>Step 3: Return WITHOUT saving (press Back, not the save button)</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">Save button is missing from product edit form -- any changes made to a product cannot be saved.</div>
+          </div>
+        </div></div>
+    </div>
+    <div class="suite-block">
+      <div class="suite-header" onclick="this.parentElement.classList.toggle('collapsed')">
+        <span class="si">&#128193;</span>
+        <span class="sn">Product Report</span>
+        <span class="sf">test_product_report.py</span>
+        <span class="sc">8 tests</span>
+        <span class="sa">&#9660;</span>
+      </div>
+      <div class="suite-cases">
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Smoke">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PR-001</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#8e44ad">Smoke</span>
+            <span class="tc-fn">test_navigate_to_product_reports</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Navigate to Product Reports via hamburger menu</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Navigate to Product Reports via hamburger menu' step of the test_product_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PR-002</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_product_reports_screen_loaded</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Product Reports screen loads with visible content</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Product Reports screen loads with visible content' step of the test_product_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PR-003</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_filter_button_present</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Right-side filter button is present on Product Reports screen</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Right-side filter button is present on Product Reports screen' step of the test_product_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PR-004</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_filter_panel_opens</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Filter panel opens when right-side filter button is tapped</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Filter button not found; cannot open filter panel</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Filter panel opens when right-side filter button is tapped' step of the test_product_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PR-005</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_filter_options_selectable</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Filter options are visible and selectable in the filter panel</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Filter button not found</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Filter options are visible and selectable in the filter panel' step of the test_product_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PR-006</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_apply_filter_returns_report</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Applying filter returns filtered Product Report</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Filter button not found</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Applying filter returns filtered Product Report' step of the test_product_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PR-007</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_filtered_report_has_data</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Filtered report contains data rows</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Filtered report contains data rows' step of the test_product_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PR-008</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_email_button_present_and_tappable</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Email button is present and opens email dialog</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Email button is present and opens email dialog' step of the test_product_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div></div>
+    </div>
+    <div class="suite-block">
+      <div class="suite-header" onclick="this.parentElement.classList.toggle('collapsed')">
+        <span class="si">&#128193;</span>
+        <span class="sn">Purchase</span>
+        <span class="sf">test_purchase.py</span>
+        <span class="sc">9 tests</span>
+        <span class="sa">&#9660;</span>
+      </div>
+      <div class="suite-cases">
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Smoke">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PURC-001</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#8e44ad">Smoke</span>
+            <span class="tc-fn">p1</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">P1: Product catalog visible with items</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'P1: Product catalog visible with items' step of the test_purchase.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PURC-002</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">p2</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">P2: Adding product makes Total button appear</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'P2: Adding product makes Total button appear' step of the test_purchase.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PURC-003</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">p3</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">P3: Tapping Total opens payment methods screen</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Total button missing</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'P3: Tapping Total opens payment methods screen' step of the test_purchase.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PURC-004</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">p4</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">P4: Payment methods list has available options</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Payment methods list not found</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'P4: Payment methods list has available options' step of the test_purchase.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PURC-005</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">p5</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">P5: Cash payment option is available</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Cash payment method not found in payment list</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'P5: Cash payment option is available' step of the test_purchase.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PURC-006</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">p6</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">P6: Cart total is displayed on Total button</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Total button not found</li><li>Step 2: Assert: Total button shows no text</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'P6: Cart total is displayed on Total button' step of the test_purchase.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PURC-007</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">p7</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">P7: Tapping product opens modifier screen OR adds directly to cart</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: No products found to test with</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'P7: Tapping product opens modifier screen OR adds directly to cart' step of the test_purchase.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PURC-008</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">p8</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">P8: Closing payment screen returns to catalog</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'P8: Closing payment screen returns to catalog' step of the test_purchase.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-PURC-009</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">p9</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">P9: Multiple items can be added to cart</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'P9: Multiple items can be added to cart' step of the test_purchase.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div></div>
+    </div>
+    <div class="suite-block">
+      <div class="suite-header" onclick="this.parentElement.classList.toggle('collapsed')">
+        <span class="si">&#128193;</span>
+        <span class="sn">Refund</span>
+        <span class="sf">test_refund.py</span>
+        <span class="sc">8 tests</span>
+        <span class="sa">&#9660;</span>
+      </div>
+      <div class="suite-cases">
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Smoke">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-REFU-001</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#8e44ad">Smoke</span>
+            <span class="tc-fn">test_add_item_to_cart</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_add_item_to_cart</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Failed to tap any catalog item — grid may be empty</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_add_item_to_cart' step of the test_refund.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-REFU-002</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_cart_menu_button_visible</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_cart_menu_button_visible</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_cart_menu_button_visible' step of the test_refund.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-REFU-003</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_refund_option_in_context_menu</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_refund_option_in_context_menu</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not tap cart menu button</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_refund_option_in_context_menu' step of the test_refund.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-REFU-004</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_enter_refund_mode</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_enter_refund_mode</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_enter_refund_mode' step of the test_refund.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-REFU-005</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_refund_items_show_negative_values</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_refund_items_show_negative_values</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Failed to enter refund mode</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_refund_items_show_negative_values' step of the test_refund.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-REFU-006</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_select_refund_item</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_select_refund_item</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Failed to enter refund mode</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_select_refund_item' step of the test_refund.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-REFU-007</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_payment_method_available_for_refund</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_payment_method_available_for_refund</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Failed to enter refund mode</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_payment_method_available_for_refund' step of the test_refund.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-REFU-008</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_exit_refund_mode_via_product_charge</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_exit_refund_mode_via_product_charge</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Failed to enter refund mode — cannot test exit</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_exit_refund_mode_via_product_charge' step of the test_refund.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div></div>
+    </div>
+    <div class="suite-block">
+      <div class="suite-header" onclick="this.parentElement.classList.toggle('collapsed')">
+        <span class="si">&#128193;</span>
+        <span class="sn">Trading Day</span>
+        <span class="sf">test_trading_day.py</span>
+        <span class="sc">8 tests</span>
+        <span class="sa">&#9660;</span>
+      </div>
+      <div class="suite-cases">
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Smoke">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-TD-001</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#8e44ad">Smoke</span>
+            <span class="tc-fn">test_tables_tab_is_reachable</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">tables_tab_is_reachable</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Tables tab was not found in the bottom navigation bar</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'tables_tab_is_reachable' step of the test_trading_day.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-TD-002</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_tables_tab_has_hamburger_menu</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">tables_tab_has_hamburger_menu</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'tables_tab_has_hamburger_menu' step of the test_trading_day.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-TD-003</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_hamburger_menu_shows_trading_day_controls</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">hamburger_menu_shows_trading_day_controls</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Failed to open Tables tab hamburger menu</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'hamburger_menu_shows_trading_day_controls' step of the test_trading_day.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-TD-004</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_open_day_button_resource_id</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">open_day_button_has_correct_resource_id</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'open_day_button_has_correct_resource_id' step of the test_trading_day.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-TD-005</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_open_day_shows_start_shift_screen</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">open_day_shows_start_shift_screen</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: START SHIFT button not found after tapping OPEN DAY</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'open_day_shows_start_shift_screen' step of the test_trading_day.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-TD-006</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_start_shift_reaches_main_screen</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">start_shift_reaches_main_screen</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Main screen not reached after completing OPEN DAY → START SHIFT</li><li>Step 2: Assert: Main screen not reached after OPEN DAY → START SHIFT</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'start_shift_reaches_main_screen' step of the test_trading_day.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-TD-007</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_end_day_visible_after_open</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">end_day_visible_after_open</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'end_day_visible_after_open' step of the test_trading_day.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-TD-008</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_print_error_dialog_dismissed_gracefully</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">print_error_dialog_dismissed_gracefully</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'print_error_dialog_dismissed_gracefully' step of the test_trading_day.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div></div>
+    </div>
+    <div class="suite-block">
+      <div class="suite-header" onclick="this.parentElement.classList.toggle('collapsed')">
+        <span class="si">&#128193;</span>
+        <span class="sn">X Report</span>
+        <span class="sf">test_x_report.py</span>
+        <span class="sc">9 tests</span>
+        <span class="sa">&#9660;</span>
+      </div>
+      <div class="suite-cases">
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Smoke">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-XR-001</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#8e44ad">Smoke</span>
+            <span class="tc-fn">test_main_screen_reachable</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Main screen is reachable</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Main screen is reachable' step of the test_x_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-XR-002</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_hamburger_menu_opens</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Hamburger menu opens</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Hamburger menu did not open (no menu items found)</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Hamburger menu opens' step of the test_x_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-XR-003</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_reports_menu_item_visible</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Reports menu item is visible</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Reports menu item is visible' step of the test_x_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-XR-004</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_pos_x_option_visible</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">POS X option visible in Reports submenu</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li><em>Defined inline in test body</em></li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'POS X option visible in Reports submenu' step of the test_x_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-XR-005</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_pos_x_report_screen_loads</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">POS X report screen loads</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not navigate to POS X report screen</li><li>Step 2: Assert: POS X report screen appears empty or did not load</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'POS X report screen loads' step of the test_x_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-XR-006</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_pos_x_report_has_content</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">POS X report has visible content</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not navigate to POS X report screen</li><li>Step 2: Assert: X report screen does not appear to contain report data</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'POS X report has visible content' step of the test_x_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-XR-007</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_three_circles_icon_present</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Three-circles export icon is present</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not navigate to POS X report screen</li><li>Step 2: Assert: Three-circles (export/share) icon not found on X report screen</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Three-circles export icon is present' step of the test_x_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-XR-008</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_print_option_available</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Print option available after tapping three-circles</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not navigate to POS X report screen</li><li>Step 2: Assert: Could not tap the three-circles icon</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Print option available after tapping three-circles' step of the test_x_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-XR-009</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_email_option_available</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">Email option available after tapping three-circles</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not navigate to POS X report screen</li><li>Step 2: Assert: Could not tap the three-circles icon</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'Email option available after tapping three-circles' step of the test_x_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div></div>
+    </div>
+    <div class="suite-block">
+      <div class="suite-header" onclick="this.parentElement.classList.toggle('collapsed')">
+        <span class="si">&#128193;</span>
+        <span class="sn">Z Report</span>
+        <span class="sf">test_z_report.py</span>
+        <span class="sc">10 tests</span>
+        <span class="sa">&#9660;</span>
+      </div>
+      <div class="suite-cases">
+        <div class="tc-card" data-priority="P1 CRITICAL" data-category="Smoke">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-ZR-001</span>
+            <span class="badge" style="background:#e74c3c">P1 CRITICAL</span>
+            <span class="badge" style="background:#8e44ad">Smoke</span>
+            <span class="tc-fn">test_hamburger_menu_opens</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_hamburger_menu_opens</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Hamburger button (ecr:id/Other.TopBarMenuBtn) not found on main screen</li><li>Step 2: Assert: Hamburger menu did not open — no known menu elements detected</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_hamburger_menu_opens' step of the test_z_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P2 HIGH" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-ZR-002</span>
+            <span class="badge" style="background:#e67e22">P2 HIGH</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_navigate_to_reports_screen</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_navigate_to_reports_screen</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Failed to navigate to Reports screen via hamburger menu</li><li>Step 2: Assert: Reports screen not confirmed after navigation — expected report items not found</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_navigate_to_reports_screen' step of the test_z_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-ZR-003</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_pos_z_item_visible_and_tappable</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_pos_z_item_visible_and_tappable</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not reach Reports screen</li><li>Step 2: Assert: POS Z entry not found on Reports screen (scrolled once)</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_pos_z_item_visible_and_tappable' step of the test_z_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P3 MEDIUM" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-ZR-004</span>
+            <span class="badge" style="background:#3498db">P3 MEDIUM</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_pos_z_screen_loads</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_pos_z_screen_loads</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not reach Reports screen</li><li>Step 2: Assert: Could not tap POS Z</li><li>Step 3: Assert: POS Z screen did not load — no expected elements detected</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_pos_z_screen_loads' step of the test_z_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-ZR-005</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_filter_icon_opens_date_range_picker</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_filter_icon_opens_date_range_picker</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not reach Reports screen</li><li>Step 2: Assert: Could not tap POS Z</li><li>Step 3: Assert: Could not tap filter icon</li><li>Step 4: Assert: Date-range picker did not open after tapping filter icon</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_filter_icon_opens_date_range_picker' step of the test_z_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-ZR-006</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_date_range_approve_closes_picker</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_date_range_approve_closes_picker</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not reach Reports screen</li><li>Step 2: Assert: Could not tap POS Z</li><li>Step 3: Assert: Could not tap filter icon</li><li>Step 4: Assert: Could not tap Approve on date-range picker</li><li>Step 5: Assert: Date-range picker is still visible after tapping Approve</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_date_range_approve_closes_picker' step of the test_z_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-ZR-007</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_three_dots_menu_opens</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_three_dots_menu_opens</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not reach Reports screen</li><li>Step 2: Assert: Could not tap POS Z</li><li>Step 3: Assert: Could not tap filter icon</li><li>Step 4: Assert: Could not approve date range</li><li>Step 5: Assert: Could not tap three-dots icon</li><li>Step 6: Assert: Three-dots delivery menu did not open — no known options detected</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_three_dots_menu_opens' step of the test_z_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-ZR-008</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_print_option_available</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_print_option_available</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not reach Reports screen</li><li>Step 2: Assert: Could not tap POS Z</li><li>Step 3: Assert: Could not tap filter icon</li><li>Step 4: Assert: Could not approve date range</li><li>Step 5: Assert: Could not tap three-dots icon</li><li>Step 6: Assert: Print option not found in delivery menu</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_print_option_available' step of the test_z_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-ZR-009</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_email_option_available</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_email_option_available</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not reach Reports screen</li><li>Step 2: Assert: Could not tap POS Z</li><li>Step 3: Assert: Could not tap filter icon</li><li>Step 4: Assert: Could not approve date range</li><li>Step 5: Assert: Could not tap three-dots icon</li><li>Step 6: Assert: Email option not found in delivery menu</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_email_option_available' step of the test_z_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div>
+        <div class="tc-card" data-priority="P4 LOW" data-category="Functional">
+          <div class="tc-header" onclick="this.parentElement.classList.toggle('open')">
+            <span class="tc-id">TC-ZR-010</span>
+            <span class="badge" style="background:#27ae60">P4 LOW</span>
+            <span class="badge" style="background:#2980b9">Functional</span>
+            <span class="tc-fn">test_back_navigation_returns_to_reports</span>
+            <span class="arrow">&#9654;</span>
+          </div>
+          <div class="tc-body">
+            <div class="sl">What this test verifies</div>
+            <div class="st">test_back_navigation_returns_to_reports</div>
+            <div class="sl">Preconditions</div>
+            <div class="st">App running, device connected via ADB</div>
+            <div class="sl">Steps &amp; Expected Results</div>
+            <ol class="steps-list"><li>Step 1: Assert: Could not reach Reports screen</li><li>Step 2: Assert: Could not tap POS Z</li></ol>
+            <div class="sl">What a failure here means</div>
+            <div class="st fail">The 'test_back_navigation_returns_to_reports' step of the test_z_report.py flow is broken — this part of the app is not working.</div>
+          </div>
+        </div></div>
+    </div>
+</div>
+<script>
+let activeFilter='all';
+function setFilter(f,btn){
+  activeFilter=f;
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+function applyFilters(){
+  const q=document.getElementById('searchBox').value.toLowerCase();
+  document.querySelectorAll('.tc-card').forEach(card=>{
+    const pri=card.dataset.priority||'';
+    const cat=card.dataset.category||'';
+    const txt=card.innerText.toLowerCase();
+    const mf=activeFilter==='all'||pri.includes(activeFilter)||cat.toLowerCase().includes(activeFilter.toLowerCase());
+    const ms=!q||txt.includes(q);
+    card.classList.toggle('hidden',!(mf&&ms));
+  });
+  document.querySelectorAll('.suite-block').forEach(s=>{
+    const vis=[...s.querySelectorAll('.tc-card')].some(c=>!c.classList.contains('hidden'));
+    s.classList.toggle('hidden',!vis);
+  });
+}
+function expandAll(){
+  document.querySelectorAll('.tc-card').forEach(c=>c.classList.add('open'));
+  document.querySelectorAll('.suite-block').forEach(s=>s.classList.remove('collapsed'));
+}
+function collapseAll(){
+  document.querySelectorAll('.tc-card').forEach(c=>c.classList.remove('open'));
+  document.querySelectorAll('.suite-block').forEach(s=>s.classList.add('collapsed'));
+}
+</script>
+</body>
+</html>

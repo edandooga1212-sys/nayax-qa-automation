@@ -1,0 +1,17 @@
+{
+  "session_id": "20260325_123458",
+  "device_serial": "af8e6020",
+  "session_duration": "4s",
+  "stages_run": [
+    {
+      "stage": "RUN",
+      "status": "error",
+      "error": "Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid authentication credentials'}, 'request_id': 'req_011CZPecpPECHnQNoWuwESvW'}",
+      "elapsed": "3.9s"
+    }
+  ],
+  "estimated_cost": "$0.0000",
+  "errors": [
+    "RUN failed: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid authentication credentials'}, 'request_id': 'req_011CZPecpPECHnQNoWuwESvW'}"
+  ]
+}

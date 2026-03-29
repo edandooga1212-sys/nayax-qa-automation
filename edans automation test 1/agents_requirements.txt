@@ -1,0 +1,55 @@
+# Nayax QA Agent Platform — Python Dependencies
+# ================================================
+# Install with: pip install -r agents_requirements.txt
+
+# ── Core AI ─────────────────────────────────────
+anthropic>=0.49.0          # Claude API SDK (claude-opus-4-6, claude-sonnet-4-6)
+                           # Provides: Anthropic client, streaming, vision, thinking
+
+# ── Android Automation ──────────────────────────
+uiautomator2>=3.0.0        # Android UI automation via ADB
+                           # Provides: device().click(), device().swipe(), etc.
+
+adbutils>=2.9.0            # ADB utilities (uiautomator2 dependency)
+                           # Provides: ADB device management
+
+# ── Image Handling ───────────────────────────────
+Pillow>=10.0.0             # Image processing (screenshots → base64)
+                           # Provides: PIL.Image for screenshot manipulation
+
+# ── Standard Utilities ──────────────────────────
+# These come with Python but listed for clarity:
+# pathlib      — file path management
+# json         — JSON serialization
+# importlib    — dynamic module importing
+# base64       — screenshot encoding for Claude vision
+# logging      — session logs
+# argparse     — CLI argument parsing
+# datetime     — session timestamps
+
+# ── Optional (nice to have) ──────────────────────
+# rich>=13.0.0             # Beautiful terminal output (optional upgrade)
+# pytest>=7.0.0            # If you want to run tests with pytest instead
+
+# ── SETUP INSTRUCTIONS ──────────────────────────────────────────────────────
+# 1. Create a virtual environment (recommended):
+#    python -m venv venv
+#    venv\Scripts\activate        (Windows)
+#    source venv/bin/activate     (Mac/Linux)
+#
+# 2. Install dependencies:
+#    pip install -r agents_requirements.txt
+#
+# 3. Set your Anthropic API key:
+#    Windows CMD:        set ANTHROPIC_API_KEY=sk-ant-...
+#    Windows PowerShell: $env:ANTHROPIC_API_KEY="sk-ant-..."
+#    Bash (.bashrc):     export ANTHROPIC_API_KEY="sk-ant-..."
+#
+# 4. Initialize uiautomator2 on your device (first time only):
+#    python -m uiautomator2 init
+#    (This installs the ATX agent APK on your Android device)
+#
+# 5. Run the platform:
+#    python run_agents.py --smart       # Daily QA
+#    python run_agents.py --all         # Full pipeline
+#    python run_agents.py --help        # All options

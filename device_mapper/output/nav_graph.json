@@ -1,0 +1,218 @@
+{
+  "ProductCategoriesContainerActivity_79": [
+    {
+      "element": "",
+      "label": "unnamed",
+      "tap_x": 12,
+      "tap_y": 803,
+      "leads_to": "ProductCategoriesContainerActivity_80"
+    }
+  ],
+  "ProductCategoriesContainerActivity_81": [
+    {
+      "element": "ecr:id/NayaxDialog.PositiveBtn",
+      "label": "NayaxDialog.PositiveBtn",
+      "tap_x": 647,
+      "tap_y": 107,
+      "leads_to": "ProductCategoriesContainerActivity_82"
+    }
+  ],
+  "ProductCategoriesContainerActivity_82": [
+    {
+      "element": "ecr:id/itemContent.SelectableListItem",
+      "label": "itemContent.SelectableListItem",
+      "tap_x": 313,
+      "tap_y": 774,
+      "leads_to": "ProductCategoriesContainerActivity_83"
+    }
+  ],
+  "ProductCategoriesContainerActivity_83": [
+    {
+      "element": "ecr:id/TopBar.TopBar15",
+      "label": "TopBar.TopBar15",
+      "tap_x": 84,
+      "tap_y": 121,
+      "leads_to": "ProductContainerActivity_84"
+    }
+  ],
+  "ProductContainerActivity_84": [
+    {
+      "element": "ecr:id/Loader.Column",
+      "label": "Loader.Column",
+      "tap_x": 662,
+      "tap_y": 1100,
+      "leads_to": "ProductContainerActivity_85"
+    }
+  ],
+  "ProductContainerActivity_85": [
+    {
+      "element": "ecr:id/itemContent.SelectableListItem",
+      "label": "itemContent.SelectableListItem",
+      "tap_x": 90,
+      "tap_y": 303,
+      "leads_to": "ProductContainerActivity_86"
+    }
+  ],
+  "ProductContainerActivity_86": [
+    {
+      "element": "ecr:id/itemContent.SelectableListItem",
+      "label": "itemContent.SelectableListItem",
+      "tap_x": 684,
+      "tap_y": 1112,
+      "leads_to": "ProductContainerActivity_87"
+    }
+  ],
+  "ProductContainerActivity_88": [
+    {
+      "element": "",
+      "label": "unnamed",
+      "tap_x": 685,
+      "tap_y": 119,
+      "leads_to": "ProductContainerActivity_89"
+    }
+  ],
+  "ProductContainerActivity_89": [
+    {
+      "element": "ecr:id/TopBar.TopBar1",
+      "label": "TopBar.TopBar1",
+      "tap_x": 75,
+      "tap_y": 84,
+      "leads_to": "MainActivity_90"
+    }
+  ],
+  "ProductContainerActivity_91": [
+    {
+      "element": "ecr:id/Loader.Column",
+      "label": "Loader.Column",
+      "tap_x": 131,
+      "tap_y": 926,
+      "leads_to": "ProductContainerActivity_92"
+    }
+  ],
+  "ProductContainerActivity_92": [
+    {
+      "element": "ecr:id/Loader.Column",
+      "label": "Loader.Column",
+      "tap_x": 37,
+      "tap_y": 808,
+      "leads_to": "ProductContainerActivity_93"
+    }
+  ],
+  "ProductContainerActivity_93": [
+    {
+      "element": "",
+      "label": "unnamed",
+      "tap_x": 35,
+      "tap_y": 120,
+      "leads_to": "ProductContainerActivity_94"
+    }
+  ],
+  "ProductContainerActivity_94": [
+    {
+      "element": "ecr:id/itemContent.SelectableListItem",
+      "label": "itemContent.SelectableListItem",
+      "tap_x": 311,
+      "tap_y": 726,
+      "leads_to": "MainActivity_95"
+    }
+  ],
+  "MainActivity_95": [
+    {
+      "element": "ecr:id/DialogPhone.Box",
+      "label": "DialogPhone.Box",
+      "tap_x": 248,
+      "tap_y": 1052,
+      "leads_to": "MainActivity_96"
+    }
+  ],
+  "MainActivity_96": [
+    {
+      "element": "ecr:id/Other.MainButton",
+      "label": "Other.MainButton",
+      "tap_x": 505,
+      "tap_y": 221,
+      "leads_to": "MainActivity_97"
+    }
+  ],
+  "MainActivity_97": [
+    {
+      "element": "ecr:id/DialogPhone.Box",
+      "label": "DialogPhone.Box",
+      "tap_x": 709,
+      "tap_y": 92,
+      "leads_to": "MainActivity_98"
+    }
+  ],
+  "MainActivity_98": [
+    {
+      "element": "ecr:id/CatalogGridItem.Box",
+      "label": "CatalogGridItem.Box",
+      "tap_x": 166,
+      "tap_y": 784,
+      "leads_to": "MainActivity_99"
+    }
+  ],
+  "MainActivity_99": [
+    {
+      "element": "",
+      "label": "unnamed",
+      "tap_x": 9,
+      "tap_y": 216,
+      "leads_to": "MainActivity_100"
+    }
+  ],
+  "MainActivity_100": [
+    {
+      "element": "ecr:id/TopBar.TopBar15",
+      "label": "TopBar.TopBar15",
+      "tap_x": 57,
+      "tap_y": 112,
+      "leads_to": "MainActivity_101"
+    }
+  ],
+  "MainActivity_104": [
+    {
+      "element": "com.android.systemui:id/nav_key_space",
+      "label": "nav_key_space",
+      "tap_x": 97,
+      "tap_y": 111,
+      "leads_to": "MainActivity_105"
+    }
+  ],
+  "PreviousSalesActivity_106": [
+    {
+      "element": "ecr:id/PhoneScreen.PhoneScreenTransactionListItem",
+      "label": "PhoneScreen.PhoneScreenTransactionListItem",
+      "tap_x": 119,
+      "tap_y": 373,
+      "leads_to": "PreviousSalesActivity_107"
+    }
+  ],
+  "PreviousSalesActivity_107": [
+    {
+      "element": "com.nayax.pos:id/cl_main",
+      "label": "cl_main",
+      "tap_x": 366,
+      "tap_y": 1069,
+      "leads_to": "PreviousSalesActivity_108"
+    }
+  ],
+  "PreviousSalesActivity_108": [
+    {
+      "element": "com.nayax.pos:id/cl_main",
+      "label": "cl_main",
+      "tap_x": 385,
+      "tap_y": 503,
+      "leads_to": "PreviousSalesActivity_109"
+    }
+  ],
+  "PreviousSalesActivity_110": [
+    {
+      "element": "ecr:id/NayaxTabLayout.Column",
+      "label": "NayaxTabLayout.Column",
+      "tap_x": 165,
+      "tap_y": 1115,
+      "leads_to": "MainActivity_111"
+    }
+  ]
+}

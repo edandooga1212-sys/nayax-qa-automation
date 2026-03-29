@@ -1,0 +1,13 @@
+NAYAX QA PLATFORM — PIPELINE REPORT
+============================================================
+Session   : 20260325_123458
+Device    : af8e6020
+Duration  : 4s
+Cost      : $0.0000
+
+STAGES:
+  ✗ RUN          3.9s (error)
+      Error: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid authentication credentials'}, 'request_id': 'req_011CZPecpPECHnQNoWuwESvW'}
+
+ERRORS:
+  ✗ RUN failed: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid authentication credentials'}, 'request_id': 'req_011CZPecpPECHnQNoWuwESvW'}

@@ -1,0 +1,383 @@
+NOVA 55F SYSTEM KNOWLEDGE BASE
+================================
+Source: https://nayax-u.nayax.com/topic/retail-hospitality/nova-55-f-english
+Fetched automatically for use by the TestGeneratorAgent.
+
+This file contains the official Nayax documentation for the Nova 55F POS device.
+The TestGeneratorAgent uses this knowledge to write accurate, system-aware test code.
+
+================================================================================
+1. GET TO KNOW THE NOVA 55F
+================================================================================
+The Nova 55F is a POS payment terminal used in retail and hospitality settings.
+
+Daily Operations:
+- Open and Close Trading Day
+- Clock into the Attendance Clock
+- Process a Purchase
+- Processing a Transaction Refund
+- Use the Calculator to Add Extras
+- Top Up a Prepaid Card
+
+Customer & Product Management:
+- Add or Edit Products
+- Add or Edit a Customer
+- Add or Edit a Category
+- Assigning a Customer to a Transaction
+- How to Access Card Identification at the POS
+
+Transaction Management:
+- View Last Transactions
+- Process a Purchase
+- Process a Refund
+- How to Send SMS Notifications for Ready Orders
+
+Reports & Analytics:
+- Generating a Z Report
+- Generating an X Report
+- Generating a Product Report
+- Generating a Periodic Report
+
+================================================================================
+2. HOW TO OPEN AND CLOSE TRADING DAY
+================================================================================
+At the end of every workday, use the Close Trading Day tab to close the shop.
+Once closed, the POS will print a Z Report of all transactions from the day
+and lock the POS until the start of the next working day.
+
+Key behavior:
+- Close Trading Day generates and prints a Z Report
+- Device is locked after closing until next business period
+- Open Trading Day is the initial startup procedure
+
+================================================================================
+3. HOW TO ADD OR EDIT CATEGORIES
+================================================================================
+The categories tab allows you to view and modify your catalog settings locally
+on the device.
+
+Actions available:
+- Add new product categories
+- Edit existing categories (names, descriptions, settings)
+
+Navigation: Device management interface > Categories tab
+
+================================================================================
+4. HOW TO ADD OR EDIT PRODUCTS
+================================================================================
+From here you can manage your product catalog.
+This tab is used to view and edit the catalog straight from your device.
+
+Actions available:
+- Add a product
+- Edit a product
+
+================================================================================
+5. HOW TO ADD OR EDIT CUSTOMER PROFILES
+================================================================================
+From here you can manage your customers.
+This tab is used to view, add and edit customer profiles straight from your device.
+
+Actions available:
+- Add a customer profile
+- Edit a customer profile
+
+================================================================================
+6. HOW TO CLOCK IN / OUT — ATTENDANCE CLOCK
+================================================================================
+Steps:
+1. On your device, click the three lines (hamburger menu) on the top right of the screen
+2. Select "Attendance Clock" from the side menu
+3. Log in using your employee password
+4. A popup screen will appear showing the local time
+5. Choose Clock In or Clock Out
+
+IMPORTANT: Remember to clock out or the time clock will continue to run
+and will not allow the user to clock in again.
+
+UI Elements:
+- Three lines icon (top right) = hamburger menu
+- "Attendance Clock" = menu option name
+- Employee password field
+- Clock In button
+- Clock Out button
+
+================================================================================
+7. HOW TO PROCESS A PURCHASE
+================================================================================
+Steps:
+1. Select items to add to the cart
+2. If products allow modifications, choose preferred customizations
+   - Non-customizable items automatically enter the cart
+3. Tap "Add" at the bottom of the screen to add the item to the cart
+4. Once order is finished, tap the yellow button that reads "Total"
+5. Choose your payment method from options displayed on screen
+6. If cash: type amount of cash and tap "Approve"
+7. Confirm any applicable change calculation
+8. Transaction successfully completed
+
+UI Elements:
+- "Add" button (bottom of screen) = adds item to cart
+- Yellow "Total" button = proceeds to payment
+- Payment method list
+- "Approve" button
+
+================================================================================
+8. HOW TO USE THE CALCULATOR TO ADD EXTRAS
+================================================================================
+Steps:
+1. Select items and add to cart (same as purchase flow)
+2. Tap the keypad icon (highlighted at bottom of screen)
+3. From the keypad, manually add the extra cost amount
+4. Tap the plus symbol to add it to the total bill
+5. Extra charge appears listed in RED in the cart
+6. Tap the yellow "Total" bar with cost to proceed to payment
+7. Select payment type
+8. If cash: type amount and tap "Approve"
+9. Confirm change if applicable
+10. Transaction successfully completed
+
+UI Elements:
+- Keypad icon (bottom of screen)
+- Plus symbol = add extra amount
+- Extra charge shown in RED
+- Yellow "Total" bar
+
+================================================================================
+9. HOW TO ASSIGN A TRANSACTION TO A CUSTOMER
+================================================================================
+Steps:
+1. Select items to add to the cart
+2. Tap the three dots on the right side of the screen
+3. Tap "Add Customer" from the menu
+4. Tap on a customer to assign the transaction to
+5. Input the payment total
+6. Select the payment type
+7. Input payment received and tap "Approve"
+8. Confirm any applicable changes
+9. Transaction successfully completed
+
+UI Elements:
+- Three dots (right side of screen) = context menu
+- "Add Customer" = menu option
+- Customer list
+- "Approve" button
+
+================================================================================
+10. HOW TO ACCESS CARD IDENTIFICATION AT THE POS
+================================================================================
+Steps:
+1. Tap the three dots on the right side of the screen
+2. Tap "Customer Group" from the menu
+3. Present the customer card to the device
+4. Continue the order as usual
+5. Items charge will appear in the cart — tap to proceed
+6. Tap to confirm purchase
+7. Select payment type
+8. Transaction successfully completed and order is associated with the card holder
+
+Key Feature:
+Allows customers to identify themselves using pre-set access cards (e.g. employee
+cards). Automatically applies eligible discounts to recognized cardholders.
+Used in workplace canteens and similar settings.
+
+UI Elements:
+- Three dots (right side) = context menu
+- "Customer Group" = menu option
+- Card reader (present card to device)
+
+================================================================================
+11. HOW TO SEND SMS NOTIFICATIONS FOR READY ORDERS
+================================================================================
+This is a TWO-STEP process — one step before payment, one step after.
+
+BEFORE payment:
+1. Select items from the menu
+2. Customize items as needed
+3. Access the three-dot menu
+4. Select "Add customer details for SMS"
+5. Enter customer phone number and name
+6. Review and approve the total
+7. Select payment method
+8. Offer receipt delivery options
+
+AFTER payment (when order is ready):
+9. Device prints an order receipt with a number
+10. Once order is prepared, tap the three-line icon (hamburger menu)
+11. Select "Order is Ready by SMS"
+12. Input the order number from the receipt
+13. System sends SMS confirmation to the customer
+14. Transaction is logged as sent
+
+IMPORTANT: Must add SMS customer details BEFORE payment. Cannot add after.
+"Order is Ready by SMS" is in the hamburger menu, NOT the three-dot menu.
+
+UI Elements:
+- Three dots = "Add customer details for SMS"
+- Three lines (hamburger) = "Order is Ready by SMS"
+- Order number field
+
+================================================================================
+12. HOW TO PROCESS A REFUND
+================================================================================
+Steps:
+1. On your device, tap the three dots on the right side of the screen
+2. Tap "Refund Item" from the menu
+3. A list of items appears in the cart with NEGATIVE monetary values
+4. Select the item(s) the customer wishes to return
+   - Can refund multiple items by continuing to select them
+5. Select the payment method to process the refund
+6. Confirmation screen appears — refund processed successfully
+
+To EXIT refund mode without completing:
+- Tap the three dots again and choose "Product Charge"
+
+UI Elements:
+- Three dots = context menu
+- "Refund Item" = menu option
+- Items shown with negative values (minus sign)
+- "Product Charge" = exits refund mode
+
+================================================================================
+13. HOW TO TOP UP A PREPAID CARD
+================================================================================
+Steps:
+1. Tap on the top-up item from options: €5, €10, or calculator option for custom value
+2. Present the prepaid card to the device for reading
+3. Select the total amount to proceed with checkout
+4. Top-up charge appears in the cart — tap to proceed
+5. Tap to confirm the transaction
+6. Choose preferred payment type
+7. Transaction successfully completed
+
+Prerequisites: Top-up items must be created first in the system.
+
+UI Elements:
+- Top-up denomination buttons (€5, €10, custom)
+- Card reader (present prepaid card)
+- Checkout/proceed button
+
+================================================================================
+14. HOW TO GENERATE A PERIODIC REPORT
+================================================================================
+Steps:
+1. Tap the three horizontal lines (top of screen) to open the menu
+2. Select "Reports" from the menu
+3. Select "Advanced Reports"
+4. Choose "Periodic Reports"
+5. A calendar interface appears — set the desired time period and confirm
+6. Tap the printer icon to output the report
+7. To email: enter an email address and tap "Send"
+
+Navigation path: Hamburger menu > Reports > Advanced Reports > Periodic Reports
+
+UI Elements:
+- Three lines = hamburger menu
+- "Reports" > "Advanced Reports" > "Periodic Reports"
+- Calendar date picker
+- Printer icon
+- Email field + Send button
+
+================================================================================
+15. HOW TO GENERATE A PRODUCT REPORT
+================================================================================
+Steps:
+1. Tap the three lines (top of screen) to open the menu
+2. Select "Reports"
+3. Choose "Advanced Reports"
+4. Tap "Product Reports"
+5. Report displays on screen
+6. Tap the 3 lines on the RIGHT side of the screen for filter options
+7. Filter by specific products OR by specific categories
+8. Tap the checkmark to view the filtered report
+9. Tap the email icon to email the report
+10. Insert email and tap "Send"
+
+Navigation path: Hamburger menu > Reports > Advanced Reports > Product Reports
+
+IMPORTANT: Filter button is the 3 lines on the RIGHT side — different from the
+hamburger menu on the left.
+
+UI Elements:
+- Three lines (left, top) = hamburger menu
+- Three lines (right) = filter options
+- Checkmark = confirm filter selection
+- Email icon
+- Send button
+
+================================================================================
+16. HOW TO GENERATE AN X REPORT
+================================================================================
+Steps:
+1. Tap the three lines (top of screen) to open the menu
+2. Tap "Reports" then select "POS X" from the options
+3. Report displays on screen
+4. Tap the 3 circles on the right of the screen for export options
+5. Choose export method: print or email
+6. To email: insert your email and tap "Send"
+
+Navigation path: Hamburger menu > Reports > POS X
+
+UI Elements:
+- Three lines = hamburger menu
+- "Reports" > "POS X"
+- 3 circles (right side) = export options (NOT three dots — circles)
+- Print option
+- Email option + Send button
+
+================================================================================
+17. HOW TO GENERATE A Z REPORT
+================================================================================
+Steps:
+1. Tap the three lines (top of screen) to open the menu
+2. Select "Reports" then choose "POS Z"
+3. Tap the three lines (filter icon) to filter the report
+4. Choose to filter by date range or specific date
+5. Calendar appears — set time period and tap "Approve"
+6. Tap the Three Dots for options to receive the report
+7. Choose delivery method: print or email
+8. To email: insert your email and tap "Send"
+
+Navigation path: Hamburger menu > Reports > POS Z
+
+UI Elements:
+- Three lines = hamburger menu
+- "Reports" > "POS Z"
+- Three lines (filter) = date filter
+- Calendar date picker
+- "Approve" button
+- Three dots = delivery options
+- Print / Email options
+- Send button
+
+================================================================================
+MENU NAVIGATION SUMMARY
+================================================================================
+The Nova 55F has two distinct menus — easy to confuse:
+
+1. HAMBURGER MENU (three horizontal lines, top of screen):
+   - Attendance Clock
+   - Reports (X Report, Z Report, Advanced Reports)
+   - Order is Ready by SMS
+   - Trading Day (Open/Close) — available in Tables tab only
+
+2. THREE-DOT CONTEXT MENU (three vertical dots, right side of screen):
+   - Refund Item
+   - Add Customer
+   - Customer Group
+   - Add customer details for SMS
+   - Product Charge (exits refund mode)
+
+KEY TERMINOLOGY:
+- "Three lines" = hamburger menu (navigation/settings)
+- "Three dots" = context menu (transaction actions)
+- "Three circles" = export options (reports only)
+- "Yellow Total button" = main checkout button
+- "Add button" = adds item to cart
+- "Approve" = confirms cash payment or action
+- "Product Charge" = normal selling mode (opposite of refund mode)
+- Trading Day = the business day session (open at start, close at end)
+- Z Report = end-of-day full report (generated when closing trading day)
+- X Report = mid-day snapshot report (does not close the day)
+- Periodic Report = report for a custom date range
+- Product Report = report filtered by product or category
