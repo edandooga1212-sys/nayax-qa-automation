@@ -779,6 +779,15 @@ ipcMain.handle('generator:stop', () => {
   return true;
 });
 
+ipcMain.handle('generator:delete-file', (_e, filePath) => {
+  try {
+    fs.unlinkSync(filePath);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  }
+});
+
 // ── App lifecycle ─────────────────────────────────────────────────────────────
 
 app.whenReady().then(createWindow);

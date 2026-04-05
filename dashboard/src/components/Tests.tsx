@@ -16,6 +16,7 @@ import {
   Play,
   Layers,
   MonitorSmartphone,
+  Trash2,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useMemo } from 'react';
@@ -242,6 +243,15 @@ export default function Tests() {
       next.has(i) ? next.delete(i) : next.add(i);
       return next;
     });
+  }
+
+  async function deleteFile(f: TestFile) {
+    if (!window.confirm(`Delete "${prettyName(f.flowId)}"?\nThis cannot be undone.`)) return;
+    const result = await window.electronAPI?.generator?.deleteFile?.(f.path);
+    if (result?.ok !== false) {
+      setFiles(prev => prev.filter(x => x.path !== f.path));
+      if (selected?.path === f.path) { setSelected(null); setParsed([]); }
+    }
   }
 
   const grouped = useMemo(() => {
@@ -485,6 +495,7 @@ export default function Tests() {
                               file={f}
                               isSelected={selected?.path === f.path}
                               onClick={() => selectFile(f)}
+                              onDelete={() => deleteFile(f)}
                             />
                           ))}
                         </div>
@@ -588,19 +599,28 @@ export default function Tests() {
 
 // ── File card ─────────────────────────────────────────────────────────────────
 
-function FileCard({ file, isSelected, onClick }: { file: TestFile; isSelected: boolean; onClick: () => void }) {
+function FileCard({ file, isSelected, onClick, onDelete }: {
+  file:       TestFile;
+  isSelected: boolean;
+  onClick:    () => void;
+  onDelete:   () => void;
+}) {
   const c = palette(file.machine);
+  const [hovered, setHovered] = useState(false);
+
   return (
-    <motion.button
+    <motion.div
       whileHover={{ x: 2 }}
-      onClick={onClick}
-      className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-all ${
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className={`relative w-full text-left px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer ${
         isSelected
           ? `${c.bg} ${c.border} ${c.text}`
           : 'bg-surface-container-high border-outline-variant/10 text-white/50 hover:text-white/80 hover:border-outline-variant/25'
       }`}
+      onClick={onClick}
     >
-      <div className="flex items-center gap-2 mb-1">
+      <div className="flex items-center gap-2 mb-1 pr-6">
         <FileCode2 size={10} className={isSelected ? '' : 'text-white/20'} />
         <span className="text-[11px] font-bold truncate">{prettyName(file.flowId)}</span>
       </div>
@@ -613,7 +633,24 @@ function FileCard({ file, isSelected, onClick }: { file: TestFile; isSelected: b
         <Clock size={8} className="text-white/20 shrink-0 ml-auto" />
         <span className="text-[9px] text-white/25 font-mono">{relativeTime(file.modified)}</span>
       </div>
-    </motion.button>
+
+      {/* Delete button — appears on hover */}
+      <AnimatePresence>
+        {hovered && (
+          <motion.button
+            key="del"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{ duration: 0.1 }}
+            onClick={e => { e.stopPropagation(); onDelete(); }}
+            className="absolute top-2 right-2 w-5 h-5 flex items-center justify-center rounded-md bg-red-500/15 hover:bg-red-500/30 text-red-400 transition-colors"
+          >
+            <Trash2 size={10} />
+          </motion.button>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }
 
