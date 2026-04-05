@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     saveScenario:  (name, elems)  => ipcRenderer.invoke('mapper:save-scenario', name, elems),
     saveFlow:      (name, steps)  => ipcRenderer.invoke('mapper:save-flow', name, steps),
     getFlows:      ()             => ipcRenderer.invoke('mapper:get-flows'),
+    deleteFlow:    (id)           => ipcRenderer.invoke('mapper:delete-flow', id),
     pressKey:      (key)          => ipcRenderer.invoke('mapper:press-key', key),
     startTapListener: ()      => ipcRenderer.invoke('mapper:start-tap-listener'),
     stopTapListener:  ()      => ipcRenderer.invoke('mapper:stop-tap-listener'),

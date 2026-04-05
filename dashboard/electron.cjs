@@ -343,6 +343,16 @@ function loadFlows() {
 
 ipcMain.handle('mapper:get-flows', () => loadFlows());
 
+ipcMain.handle('mapper:delete-flow', (_e, id) => {
+  try {
+    const flows = loadFlows().filter(f => f.id !== id);
+    fs.writeFileSync(FLOWS_FILE, JSON.stringify(flows, null, 2), 'utf8');
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  }
+});
+
 ipcMain.handle('mapper:save-flow', (_e, name, steps) => {
   try {
     fs.mkdirSync(path.dirname(FLOWS_FILE), { recursive: true });
